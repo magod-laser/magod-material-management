@@ -38,11 +38,11 @@ materialLocationListRouter.get(
         error,
         {
           endpoint: "/allMaterialLocationList",
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Delete material location entry by LocationNo
@@ -92,7 +92,7 @@ materialLocationListRouter.post(
                 ? "Material location deleted successfully"
                 : "No matching location found",
           });
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error deleting material location", error, {
@@ -101,7 +101,7 @@ materialLocationListRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Update material location entry by LocationNo
@@ -155,7 +155,7 @@ materialLocationListRouter.post(
                 ? "Material location updated successfully"
                 : "No matching location found",
           });
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error updating material location", error, {
@@ -164,7 +164,7 @@ materialLocationListRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Insert a new material location
@@ -206,7 +206,7 @@ materialLocationListRouter.post(
             Message: "Material location inserted successfully",
             InsertedId: data.insertId,
           });
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error inserting material location", error, {
@@ -214,7 +214,7 @@ materialLocationListRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 module.exports = materialLocationListRouter;

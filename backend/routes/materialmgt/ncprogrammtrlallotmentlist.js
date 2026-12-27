@@ -81,7 +81,7 @@ ncprogrammtrlallotmentlistRouter.post(
                 IssueId,
                 NoReturn,
                 Ncid,
-              }
+              },
             );
             return res
               .status(500)
@@ -105,11 +105,11 @@ ncprogrammtrlallotmentlistRouter.post(
               IssueId,
               NoReturn,
               Ncid,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -130,11 +130,11 @@ ncprogrammtrlallotmentlistRouter.post(
           IssueId,
           NoReturn,
           Ncid,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Mark a ncprogrammtrlallotmentlist record to return to stock by NcPgmMtrlId
@@ -149,7 +149,7 @@ ncprogrammtrlallotmentlistRouter.post(
         endpoint: "/updatencprogrammtrlallotmentlistReturnStock",
         method: req.method,
         NcPgmMtrlId: id,
-      }
+      },
     );
 
     try {
@@ -166,7 +166,7 @@ ncprogrammtrlallotmentlistRouter.post(
               {
                 endpoint: "/updatencprogrammtrlallotmentlistReturnStock",
                 NcPgmMtrlId: id,
-              }
+              },
             );
             return res
               .status(500)
@@ -178,11 +178,11 @@ ncprogrammtrlallotmentlistRouter.post(
             {
               endpoint: "/updatencprogrammtrlallotmentlistReturnStock",
               NcPgmMtrlId: id,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -191,11 +191,11 @@ ncprogrammtrlallotmentlistRouter.post(
         {
           endpoint: "/updatencprogrammtrlallotmentlistReturnStock",
           NcPgmMtrlId: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = ncprogrammtrlallotmentlistRouter;

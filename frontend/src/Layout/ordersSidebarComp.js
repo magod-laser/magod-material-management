@@ -26,7 +26,7 @@ const SidebarComp = () => {
   }, []);
 
   let [lazerUser, setLazerUser] = useState(
-    JSON.parse(localStorage.getItem("LazerUser"))
+    JSON.parse(localStorage.getItem("LazerUser")),
   );
 
   useEffect(() => {
@@ -56,7 +56,7 @@ const SidebarComp = () => {
 
     const filterSidebar = filterSidebarData(
       newSideBarData,
-      lazerUser?.data?.access
+      lazerUser?.data?.access,
     );
     setAccessSideBarData(filterSidebar);
   }, []);

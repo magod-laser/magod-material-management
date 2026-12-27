@@ -3,6 +3,7 @@ import BootstrapTable from "react-bootstrap-table-next";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import YesNoModal from "../../components/YesNoModal";
+import { preventNumScroll, preventArrowIncrement } from "../../../../utils";
 
 const { getRequest, postRequest } = require("../../../api/apiinstance");
 const { endpoints } = require("../../../api/constants");
@@ -84,7 +85,25 @@ export default function LocationList() {
     });
   };
 
+  // Leave edit mode: empty the form and unlock Location No/Name
+  const clearSelection = () => {
+    setSelectedRow({});
+    setSelectedIndex([]);
+    setInputData({
+      location: "",
+      storage: "",
+      capacity: "",
+    });
+  };
+
   const addButton = () => {
+    // A row is open for editing, so start a new entry instead
+    if (selectedRow?.id) {
+      clearSelection();
+      toast.info("Enter the new location details, then click Add");
+      return;
+    }
+
     const found = tableData.some((obj) => {
       return obj.LocationNo === inputData.location;
     });
@@ -135,13 +154,7 @@ export default function LocationList() {
           };
         });
       } else {
-        setSelectedRow({});
-        setSelectedIndex([]);
-        setInputData({
-          location: "",
-          storage: "",
-          capacity: "",
-        });
+        clearSelection();
       }
     },
   };
@@ -155,7 +168,7 @@ export default function LocationList() {
         if (data.count > 0) {
           toast.error(
             selectedRow.LocationNo +
-              " has material in it. Clear / move material before deleting the storage loaction"
+              " has material in it. Clear / move material before deleting the storage loaction",
           );
         } else {
           setShow(true);
@@ -178,12 +191,7 @@ export default function LocationList() {
             data[i].id = i + 1;
           }
           setTableData(data);
-          setInputData({
-            location: "",
-            storage: "",
-            capacity: "",
-          });
-          setSelectedIndex([]);
+          clearSelection();
         });
       });
     }
@@ -208,12 +216,7 @@ export default function LocationList() {
           });
           toast.success("Location detail updated successfully");
 
-          setInputData({
-            location: "",
-            storage: "",
-            capacity: "",
-          });
-          setSelectedIndex([]);
+          clearSelection();
         });
       } else {
         toast.error("Please fill the data before updating");
@@ -236,7 +239,7 @@ export default function LocationList() {
     if (
       e.which === 38 ||
       e.which === 40 ||
-      ["e", "E", "+", "-"].includes(e.key)
+      ["e", "E", "+", "-", "."].includes(e.key)
     ) {
       e.preventDefault();
     }
@@ -276,7 +279,7 @@ export default function LocationList() {
                   onChange={(e) => {
                     if (e.target.value?.length === 40) {
                       toast.warning(
-                        "Location No/Name can be only 40 characters"
+                        "Location No/Name can be only 40 characters",
                       );
                       e.preventDefault();
                     } else {
@@ -323,7 +326,11 @@ export default function LocationList() {
                   name="capacity"
                   type="number"
                   value={inputData.capacity}
-                  onKeyDown={numbValidations}
+                  onWheel={preventNumScroll}
+                  onKeyDown={(e) => {
+                    numbValidations(e);
+                    preventArrowIncrement(e);
+                  }}
                   onChange={(e) => {
                     if (
                       e.target.value === "" ||

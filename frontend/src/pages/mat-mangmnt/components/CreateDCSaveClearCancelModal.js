@@ -59,9 +59,9 @@ function CreateDCSaveClearCancelModal(props) {
                 " Dt " +
                 formatDate(
                   new Date(
-                    props.formHeader.IV_Date.toString().substring(0, 10)
+                    props.formHeader.IV_Date.toString().substring(0, 10),
                   ),
-                  7
+                  7,
                 ),
               Total_Wt: props.formHeader.TotalWeight,
               ScarpWt: 0,
@@ -72,10 +72,10 @@ function CreateDCSaveClearCancelModal(props) {
                 formatDate(
                   new Date(
                     new Date(
-                      props.formHeader.IV_Date.toString().substring(0, 10)
-                    ).toDateString()
+                      props.formHeader.IV_Date.toString().substring(0, 10),
+                    ).toDateString(),
                   ),
-                  7
+                  7,
                 ),
             };
 
@@ -83,7 +83,7 @@ function CreateDCSaveClearCancelModal(props) {
             postRequest(
               endpoints.insertDCRegister,
               DCRegister,
-              async (data) => {}
+              async (data) => {},
             );
 
             //get the last insert id of dc details
@@ -117,7 +117,7 @@ function CreateDCSaveClearCancelModal(props) {
                 postRequest(
                   endpoints.insertDCDetails,
                   dcdetails,
-                  async (data) => {}
+                  async (data) => {},
                 );
 
                 let dcupdatedetails = {
@@ -129,7 +129,7 @@ function CreateDCSaveClearCancelModal(props) {
                 postRequest(
                   endpoints.updateStatusDCNoDCID,
                   dcupdatedetails,
-                  async (data) => {}
+                  async (data) => {},
                 );
                 //send dc id to main page
                 props.getDCID(dc_id);
@@ -155,7 +155,7 @@ function CreateDCSaveClearCancelModal(props) {
               <br />
               <br />
               Please change the Number
-            </div>
+            </div>,
           );
         }
       });

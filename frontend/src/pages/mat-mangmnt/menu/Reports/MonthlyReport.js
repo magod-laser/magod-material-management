@@ -26,9 +26,13 @@ function MonthlyReport() {
   const [fifthTab, setFifthTab] = useState([]);
   const [PDFData, setPDFData] = useState({});
 
-  const [dateVal, setDateVal] = useState(yearrr + "-" + (monthhh + 1));
-  const [monthval, setMonthVal] = useState(0);
-  const [yearval, setYearVal] = useState(1900);
+  // A month input needs two digits, for example 2027-01
+  const currentMonth = yearrr + "-" + String(monthhh + 1).padStart(2, "0");
+
+  // Start with the month shown on screen, so Load Data works straight away
+  const [dateVal, setDateVal] = useState(currentMonth);
+  const [monthval, setMonthVal] = useState(monthhh + 1);
+  const [yearval, setYearVal] = useState(yearrr);
 
   const [printReportOpen, setPrintReportOpen] = useState(false);
   const InputEvent = (e) => {
@@ -314,7 +318,7 @@ function MonthlyReport() {
           purchaseDetails={fullStockTable1}
           saleDetails={fullStockTable2}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
@@ -361,7 +365,7 @@ function MonthlyReport() {
               className="input-field"
               type="month"
               name="month"
-              defaultValue={`${yearrr}-${monthhh + 1}`}
+              defaultValue={currentMonth}
               onChange={InputEvent}
             />
           </div>

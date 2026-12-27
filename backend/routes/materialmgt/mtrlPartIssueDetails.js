@@ -62,7 +62,7 @@ mtrlPartIssueDetailsRouter.post("/insert", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -72,7 +72,7 @@ mtrlPartIssueDetailsRouter.post("/insert", async (req, res, next) => {
         endpoint: "/insert",
         Iv_Id,
         PartId,
-      }
+      },
     );
     next(error);
   }
@@ -106,7 +106,7 @@ mtrlPartIssueDetailsRouter.get(
             {
               endpoint: "/getmtrlPartIssueDetailsByIVID",
               IV_Id: id,
-            }
+            },
           );
           return res
             .status(500)
@@ -128,11 +128,11 @@ mtrlPartIssueDetailsRouter.get(
         {
           endpoint: "/getmtrlPartIssueDetailsByIVID",
           IV_Id: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = mtrlPartIssueDetailsRouter;

@@ -119,9 +119,6 @@ a {
   font-size: 14px;
 }
 
-
-
-
 .contact-details-tbl {
   display: flex;
   gap: 22px;
@@ -160,7 +157,6 @@ a {
 }
 
 .submenu_links {
-
   gap: 10px;
   display: flex;
   justify-content: space-between;
@@ -221,8 +217,6 @@ input:focus {
   padding: 0px !important;
 }
 
-
-
 label {
   color: #2b3a55;
   font-size: 14px;
@@ -240,8 +234,6 @@ label {
   height: 0px;
   border-top: 5px solid black;
 }
-
-
 
 .ip-box {
   width: 100%;
@@ -321,8 +313,6 @@ label {
   background-color: #ffffff;
 }
 
-
-
 .rowSelectedClass {
   background-color: #98a8f8 !important;
 }
@@ -335,7 +325,6 @@ label {
   background-color: #98a8f8 !important;
 }
 
-
 .ip-box {
   width: 100%;
 
@@ -345,7 +334,6 @@ label {
 .form-bg {
   background-color: #e6e6e6;
   padding: 6px 1px 2px 15px;
-
 }
 
 .disabled-button {
@@ -361,8 +349,8 @@ label {
 }
 
 .custom-checkbox {
-  width: 12px; 
-  height: 12px; 
+  width: 12px;
+  height: 12px;
 }
 
 .defdrop {
@@ -377,21 +365,18 @@ label {
   font-size: 12px !important;
 }
 
-
 .custom-typeahead {
   position: relative;
 }
 
 .custom-typeahead::after {
-  content: ""; 
+  content: "";
   position: absolute;
   top: 50%;
-  right: 10px; 
+  right: 10px;
   transform: translateY(-50%);
-  pointer-events: none; 
+  pointer-events: none;
 }
-
-
 
 .pagination {
   display: flex;
@@ -415,7 +400,9 @@ label {
   color: #333;
   text-decoration: none;
   border-radius: 4px;
-  transition: background-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .pagination li a:hover {
@@ -538,7 +525,6 @@ input::-webkit-inner-spin-button {
 }
 
 .tab_font {
-
   font-size: 12px;
   font-weight: 600;
 }
@@ -586,7 +572,6 @@ tbody td {
   opacity: 0;
 }
 
-
 .button-disabled {
   color: white !important;
   background-color: rgb(173, 173, 173) !important;
@@ -628,7 +613,7 @@ tbody td {
   align-items: center;
   justify-content: center;
 }
- 
+
 .full-page-loader .spinner {
   border: 4px solid #f3f3f3;
   border-top: 4px solid #3498db;
@@ -637,17 +622,17 @@ tbody td {
   height: 40px;
   animation: spin 0.8s linear infinite;
 }
- 
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);
   }
- 
+
   100% {
     transform: rotate(360deg);
   }
 }
- 
+
 .blurred {
   filter: blur(2px);
   pointer-events: none;

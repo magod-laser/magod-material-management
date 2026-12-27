@@ -26,7 +26,7 @@ mtrlReceiptDetailsRouter.get(
             {
               endpoint: "/getMtrlReceiptDetailsByID",
               Mtrl_Rv_id: id,
-            }
+            },
           );
           return res
             .status(500)
@@ -39,7 +39,7 @@ mtrlReceiptDetailsRouter.get(
             endpoint: "/getMtrlReceiptDetailsByID",
             Mtrl_Rv_id: id,
             recordsFetched: data.length,
-          }
+          },
         );
 
         res.json(data);
@@ -51,11 +51,11 @@ mtrlReceiptDetailsRouter.get(
         {
           endpoint: "/getMtrlReceiptDetailsByID",
           Mtrl_Rv_id: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch mtrlreceiptdetails by RvID
@@ -91,11 +91,11 @@ mtrlReceiptDetailsRouter.get(
       errorLogger.error(
         "Unexpected error in /getMtrlReceiptDetailsByRvID",
         error,
-        { RvID: req.query.id }
+        { RvID: req.query.id },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Insert a new row into mtrlreceiptdetails
@@ -189,11 +189,11 @@ mtrlReceiptDetailsRouter.post(
         {
           endpoint: "/insertMtrlReceiptDetails",
           RvID: rvId,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update specific fields in mtrlreceiptdetails after processing
@@ -224,7 +224,7 @@ mtrlReceiptDetailsRouter.post(
         endpoint: "/updateMtrlReceiptDetailsAfter",
         method: req.method,
         Mtrl_Rv_id: id,
-      }
+      },
     );
 
     try {
@@ -269,7 +269,7 @@ mtrlReceiptDetailsRouter.post(
             {
               endpoint: "/updateMtrlReceiptDetailsAfter",
               Mtrl_Rv_id: id,
-            }
+            },
           );
           return res
             .status(500)
@@ -281,7 +281,7 @@ mtrlReceiptDetailsRouter.post(
           {
             endpoint: "/updateMtrlReceiptDetailsAfter",
             Mtrl_Rv_id: id,
-          }
+          },
         );
 
         res.json(data);
@@ -293,11 +293,11 @@ mtrlReceiptDetailsRouter.post(
         {
           endpoint: "/updateMtrlReceiptDetailsAfter",
           Mtrl_Rv_id: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update mtrlreceiptdetails row by Mtrl_Rv_id
@@ -393,7 +393,7 @@ mtrlReceiptDetailsRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Update the UpDated field of a mtrlreceiptdetails row
@@ -436,11 +436,11 @@ mtrlReceiptDetailsRouter.post(
         error,
         {
           endpoint: "/updateMtrlReceiptDetailsUpdated",
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Delete material receipt details by Mtrl_Rv_id
@@ -475,11 +475,11 @@ mtrlReceiptDetailsRouter.post(
       errorLogger.error(
         "Unexpected error in /deleteMtrlReceiptDetails",
         error,
-        { Mtrl_Rv_id: req.body.id }
+        { Mtrl_Rv_id: req.body.id },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = mtrlReceiptDetailsRouter;

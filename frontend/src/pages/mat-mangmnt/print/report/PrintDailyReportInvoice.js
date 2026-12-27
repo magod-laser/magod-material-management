@@ -27,7 +27,7 @@ function PrintDailyReportInvoice(props) {
           tableData={props.tableData}
           date={props.date}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

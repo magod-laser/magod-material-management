@@ -57,7 +57,7 @@ function CreateYesNoModal(props) {
             } else {
               toast.error("Record Not Updated");
             }
-          }
+          },
         );
       });
     });

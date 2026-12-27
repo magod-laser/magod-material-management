@@ -168,7 +168,7 @@ function StockDispatch() {
         setSecondTable(
           secondTableAll.filter((obj) => {
             return obj.DC_Inv_No === row.DC_Inv_No;
-          })
+          }),
         );
       }
     },
@@ -201,7 +201,7 @@ function StockDispatch() {
           paraData1,
           async (data) => {
             flag1 = 1;
-          }
+          },
         );
       }
       toast.success("Stock Ledger is Updated");

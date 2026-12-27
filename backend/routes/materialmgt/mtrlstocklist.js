@@ -141,7 +141,7 @@ mtrlStockListRouter.post("/insertMtrlStockList", async (req, res, next) => {
                   {
                     endpoint: "/insertMtrlStockList",
                     MtrlStockID: mtrlStockId,
-                  }
+                  },
                 );
               } else {
                 infoLogger.info("Successfully inserted into mtrlstocklist", {
@@ -154,7 +154,7 @@ mtrlStockListRouter.post("/insertMtrlStockList", async (req, res, next) => {
         }
 
         res.json({ affectedRows: accepted });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in /insertMtrlStockList", error, {
@@ -205,7 +205,7 @@ mtrlStockListRouter.post("/deleteMtrlStockByRVNo", async (req, res, next) => {
             {
               endpoint: "/deleteMtrlStockByRVNo",
               Mtrl_Rv_id,
-            }
+            },
           );
           return res
             .status(500)
@@ -287,7 +287,7 @@ mtrlStockListRouter.post("/updateAfterRemoveStock", (req, res, next) => {
           errorLogger.error(
             "Error deleting from magod_material_sales_register",
             deleteErr,
-            { rvId }
+            { rvId },
           );
         } else {
           infoLogger.info("Deleted data from magod_material_sales_register", {
@@ -310,7 +310,7 @@ mtrlStockListRouter.post("/updateAfterRemoveStock", (req, res, next) => {
             errorLogger.error(
               "Error inserting into magod_material_sales_register",
               insertErr,
-              { rvId }
+              { rvId },
             );
             return next(insertErr);
           }
@@ -328,7 +328,7 @@ mtrlStockListRouter.post("/updateAfterRemoveStock", (req, res, next) => {
           errorLogger.error(
             "Error deleting from customer_material_return_register",
             deleteErr,
-            { rvId }
+            { rvId },
           );
           return next(deleteErr);
         }
@@ -351,13 +351,13 @@ mtrlStockListRouter.post("/updateAfterRemoveStock", (req, res, next) => {
             errorLogger.error(
               "Error inserting into customer_material_return_register",
               insertErr,
-              { rvId }
+              { rvId },
             );
             return next(insertErr);
           }
           infoLogger.info(
             "Inserted data into customer_material_return_register",
-            { rvId }
+            { rvId },
           );
           res.json(insertData);
         });
@@ -404,7 +404,7 @@ mtrlStockListRouter.post("/deleteMtrlStockByIVNo", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -413,7 +413,7 @@ mtrlStockListRouter.post("/deleteMtrlStockByIVNo", async (req, res, next) => {
       {
         endpoint: "/deleteMtrlStockByIVNo",
         IV_No,
-      }
+      },
     );
     next(error);
   }
@@ -499,7 +499,7 @@ mtrlStockListRouter.post("/updateIVNoNULL", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error updating IV_No to NULL", error, {
@@ -541,7 +541,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error locking material stock", error, {
@@ -598,7 +598,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock1", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error updating material stock", error, {
@@ -625,7 +625,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock2", async (req, res, next) => {
       MtrlStockID,
       ScrapWeight,
       LocationNo,
-    }
+    },
   );
 
   try {
@@ -661,7 +661,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock2", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -672,7 +672,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock2", async (req, res, next) => {
         MtrlStockID,
         ScrapWeight,
         LocationNo,
-      }
+      },
     );
     next(error);
   }
@@ -710,7 +710,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock3", async (req, res, next) => {
               endpoint: "/updateMtrlStockLock3",
               MtrlStockID,
               LocationNo,
-            }
+            },
           );
           return res
             .status(500)
@@ -723,11 +723,11 @@ mtrlStockListRouter.post("/updateMtrlStockLock3", async (req, res, next) => {
             endpoint: "/updateMtrlStockLock3",
             MtrlStockID,
             LocationNo,
-          }
+          },
         );
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -737,7 +737,7 @@ mtrlStockListRouter.post("/updateMtrlStockLock3", async (req, res, next) => {
         endpoint: "/updateMtrlStockLock3",
         MtrlStockID,
         LocationNo,
-      }
+      },
     );
     next(error);
   }
@@ -781,7 +781,7 @@ mtrlStockListRouter.post("/insertByReturnDetails", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -790,7 +790,7 @@ mtrlStockListRouter.post("/insertByReturnDetails", async (req, res, next) => {
       {
         endpoint: "/insertByReturnDetails",
         IV_No,
-      }
+      },
     );
     next(error);
   }
@@ -820,7 +820,7 @@ mtrlStockListRouter.post("/insertByMtrlStockID", async (req, res, next) => {
       DynamicPara3,
       LocationNo,
       Weight,
-    }
+    },
   );
 
   try {
@@ -850,7 +850,7 @@ mtrlStockListRouter.post("/insertByMtrlStockID", async (req, res, next) => {
               endpoint: "/insertByMtrlStockID",
               MtrlStockID,
               MtrlStockIDNew,
-            }
+            },
           );
           return res
             .status(500)
@@ -864,7 +864,7 @@ mtrlStockListRouter.post("/insertByMtrlStockID", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error inserting material stock", error, {
@@ -900,7 +900,7 @@ mtrlStockListRouter.get(
               {
                 endpoint: "/getDataByMtrlStockIdResize",
                 MtrlStockID,
-              }
+              },
             );
             return res
               .status(500)
@@ -914,7 +914,7 @@ mtrlStockListRouter.get(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -923,11 +923,11 @@ mtrlStockListRouter.get(
         {
           endpoint: "/getDataByMtrlStockIdResize",
           MtrlStockID,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Insert new material stock record for resize
@@ -1006,11 +1006,11 @@ mtrlStockListRouter.post(
             {
               endpoint: "/insertByMtrlStockIDResize",
               MtrlStockID,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -1019,11 +1019,11 @@ mtrlStockListRouter.post(
         {
           endpoint: "/insertByMtrlStockIDResize",
           MtrlStockID,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch distinct customer details from mtrlstocklist
@@ -1055,7 +1055,7 @@ mtrlStockListRouter.get("/getCustomerDetails", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching customer details", error, {

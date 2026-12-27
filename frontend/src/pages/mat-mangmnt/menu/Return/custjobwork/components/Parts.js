@@ -73,6 +73,7 @@ function Parts(props) {
             let newData = data1.filter((obj, index) => {
               return obj.RVId === Object.values(data)[0].RvID;
             });
+
             setAllData(data1);
           });
         } else {
@@ -113,77 +114,6 @@ function Parts(props) {
     setCustRefVal(rowData.CustDocuNo);
   };
 
-  // const selectRowSecondFunc = (rowData) => {
-  //   const found = thirdTableData.some(
-  //     (el) =>
-  //       el.CustBOM_Id === rowData.CustBOM_Id &&
-  //       el.RV_No === rowData.RV_No &&
-  //       el.CustDocuNo === rowData.CustDocuNo &&
-  //       el.Id === rowData.Id &&
-  //       el.PartId === rowData.PartId &&
-  //       el.RVId === rowData.RVId
-  //   );
-
-  //   if (found) {
-  //     // deleting the element if found
-  //     const newThirdTableData = thirdTableData.filter(
-  //       (el) =>
-  //         el.CustBOM_Id != rowData.CustBOM_Id ||
-  //         el.RV_No != rowData.RV_No ||
-  //         el.CustDocuNo != rowData.CustDocuNo ||
-  //         el.Id != rowData.Id ||
-  //         el.PartId != rowData.PartId ||
-  //         el.RVId != rowData.RVId
-  //     );
-
-  //     let newArray = thirdTableRVIDs.filter((obj) => obj != rowData.RV_No);
-  //     setThirdTableRVIDs(newArray);
-  //     setThirdTableData(newThirdTableData);
-  //   } else {
-  //     let returnNew =
-  //       rowData.QtyReceived - rowData.QtyUsed - rowData.QtyReturned;
-
-  //     if (
-  //       rowData.QtyReturned + returnNew + rowData.QtyUsed >
-  //       rowData.QtyReceived
-  //     ) {
-  //       toast.error(
-  //         "Greater then the quantity received, plus already returned/used."
-  //       );
-  //     } else if (returnNew <= 0) {
-  //       toast.error("Stock is already returned");
-  //     } else {
-  //       rowData.PartIdNew = rowData.PartId + "/**Ref: " + rowData.CustDocuNo;
-  //       if (rowData.QtyRejected > 0) {
-  //         if (
-  //           rowData.QtyReceived - rowData.QtyReturned - rowData.QtyUsed >
-  //           rowData.QtyRejected
-  //         ) {
-  //           rowData.QtyReturnedNew = rowData.QtyRejected;
-  //         } else {
-  //           rowData.QtyReturnedNew =
-  //             rowData.QtyReceived -
-  //             rowData.QtyRejected -
-  //             rowData.QtyReturned -
-  //             rowData.QtyUsed;
-  //         }
-  //         rowData.Remarks = "Rejected";
-  //       } else {
-  //         rowData.QtyReturnedNew =
-  //           rowData.QtyReceived -
-  //           rowData.QtyRejected -
-  //           rowData.QtyReturned -
-  //           rowData.QtyUsed;
-  //         rowData.Remarks = "Return Unused";
-  //       }
-
-  //       thirdTableRVIDs.push(rowData.RV_No);
-  //       setThirdTableRVIDs(thirdTableRVIDs);
-  //       setThirdTableData([...thirdTableData, rowData]);
-  //     }
-  //   }
-  // };
-
   const selectRowSecondFunc = (rowData) => {
     const found = thirdTableData.some(
       (el) =>
@@ -192,7 +122,7 @@ function Parts(props) {
         el.CustDocuNo === rowData.CustDocuNo &&
         el.Id === rowData.Id &&
         el.PartId === rowData.PartId &&
-        el.RVId === rowData.RVId
+        el.RVId === rowData.RVId,
     );
 
     if (found) {
@@ -204,7 +134,7 @@ function Parts(props) {
           el.CustDocuNo !== rowData.CustDocuNo ||
           el.Id !== rowData.Id ||
           el.PartId !== rowData.PartId ||
-          el.RVId !== rowData.RVId
+          el.RVId !== rowData.RVId,
       );
 
       const newArray = thirdTableRVIDs.filter((obj) => obj !== rowData.RV_No);
@@ -219,7 +149,7 @@ function Parts(props) {
         rowData.QtyReceived
       ) {
         toast.error(
-          "Greater than the quantity received, plus already returned/used."
+          "Greater than the quantity received, plus already returned/used.",
         );
         return;
       }
@@ -234,6 +164,7 @@ function Parts(props) {
       // Handle Rejected row
       if (rowData.QtyRejected > 0) {
         const rejectedRow = { ...rowData };
+
         rejectedRow.PartIdNew =
           rejectedRow.PartId + "/**Ref: " + rejectedRow.CustDocuNo;
 
@@ -252,13 +183,20 @@ function Parts(props) {
             rejectedRow.QtyUsed;
         }
 
+        if (rejectedRow.QtyReturned > 0) {
+          setThirdTableData([]);
+          return;
+        }
+
         rejectedRow.Remarks = "Rejected";
         rowsToAdd.push(rejectedRow);
 
         // Handle Return Unused row
         const remainingQty = returnNew - rejectedRow.QtyReturnedNew;
+
         if (remainingQty > 0) {
           const unusedRow = { ...rowData };
+
           unusedRow.PartIdNew =
             unusedRow.PartId + "/**Ref: " + unusedRow.CustDocuNo;
           unusedRow.QtyReturnedNew = remainingQty;
@@ -267,6 +205,7 @@ function Parts(props) {
         }
       } else {
         // Only Return Unused row
+
         const unusedRow = { ...rowData };
         unusedRow.PartIdNew =
           unusedRow.PartId + "/**Ref: " + unusedRow.CustDocuNo;
@@ -281,7 +220,14 @@ function Parts(props) {
 
       // Update state safely
       setThirdTableRVIDs((prev) => [...prev, rowData.RV_No]);
-      setThirdTableData((prev) => [...prev, ...rowsToAdd]);
+      // setThirdTableData((prev) => [...prev, ...rowsToAdd]);
+      setThirdTableData((prev) => [
+        ...prev,
+        ...rowsToAdd.map((r) => ({
+          ...r,
+          originalQtyReturnedNew: r.QtyReturnedNew,
+        })),
+      ]);
     }
   };
 
@@ -309,7 +255,7 @@ function Parts(props) {
       },
       (res) => {
         setRunningNoData(res.runningNoData);
-      }
+      },
     );
   };
 
@@ -331,23 +277,40 @@ function Parts(props) {
       if (firstTableSelectedRow.length > 0 || secondTableData.length > 0) {
         if (thirdTableData.length > 0) {
           let arr = [];
+
           for (let i = 0; i < thirdTableData.length; i++) {
-            const element = thirdTableData[i];
-            if (element.QtyReturnedNew === "") {
-              element.QtyReturnedNew = 0;
+            const element = { ...thirdTableData[i] };
+
+            if (
+              element.QtyReturnedNew === "" ||
+              element.QtyReturnedNew === null
+            ) {
+              toast.warning(`Enter Qty Returned for ${element.PartId} `);
+              return;
             }
+
+            const currentValue = parseInt(element.QtyReturnedNew || 0);
+            const originalValue = parseInt(element.originalQtyReturnedNew || 0);
+
+            if (currentValue > originalValue) {
+              toast.warning(
+                `Quantity for ${element.PartId} Greater than Quantity Received plus already Returned/Used`,
+              );
+              return;
+            }
+
             arr.push(element);
           }
 
           setThirdTableData(arr);
 
-          if (checkQtyForZero()) {
-            getDCNo();
-            setConfirmModalOpen(true);
-          }
+          // if (!checkQtyForZero()) {
+          getDCNo();
+          setConfirmModalOpen(true);
+          // }
         } else {
           toast.warning(
-            "Select atleast one Part for creating the return voucher"
+            "Select atleast one Part for creating the return voucher",
           );
         }
       } else {
@@ -364,7 +327,7 @@ function Parts(props) {
         if (thirdTableData.length > 0) {
           if (runningNoData.Id) {
             toastId.createReturnVoucher = toast.loading(
-              "Creating the Return Voucher"
+              "Creating the Return Voucher",
             );
             let newNo = (parseInt(runningNoData.Running_No) + 1).toString();
             let series = "";
@@ -430,7 +393,7 @@ function Parts(props) {
                     postRequest(
                       endpoints.insertPartIssueDetails,
                       newRowPartIssueDetails,
-                      async (data) => {}
+                      async (data) => {},
                     );
                     //update qtyReturned add
                     let updateQty = {
@@ -440,11 +403,11 @@ function Parts(props) {
                     postRequest(
                       endpoints.updateQtyReturnedPartReceiptDetails1,
                       updateQty,
-                      async (data) => {}
+                      async (data) => {},
                     );
                   }
                 }
-              }
+              },
             );
             const inputData = {
               runningNoData: runningNoData,
@@ -463,14 +426,14 @@ function Parts(props) {
                 } else {
                   toast.error("unable to update running no");
                 }
-              }
+              },
             );
           } else {
             toast.error("Unable to create the running no");
           }
         } else {
           toast.error(
-            "Select atleast one Material for creating the return voucher"
+            "Select atleast one Material for creating the return voucher",
           );
         }
       } else {

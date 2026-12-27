@@ -254,6 +254,133 @@ const PrintReportFullStockListTable = (props) => (
               );
             })}
           </View>
+
+          {/* Scrap Material Details: at the end, only when there is scrap */}
+          {(props.fullStockScrapTable || []).some(
+            (item) => item.data.length > 0,
+          ) ? (
+            <View style={{ borderTop: "2px", padding: "0.6%" }}>
+              <Text
+                style={{
+                  ...styles.fontBold,
+                  fontSize: headerFontSize,
+                  textDecoration: "underline",
+                  paddingTop: "1%",
+                  paddingBottom: "1%",
+                }}
+              >
+                Scrap Material Details
+              </Text>
+              <View style={{ borderBottom: "2px" }} />
+
+              {props.fullStockScrapTable
+                .filter((item) => item.data.length > 0)
+                .map((item, index) => {
+                  return (
+                    <View key={index} style={{ paddingTop: "1%" }}>
+                      <Text
+                        style={{
+                          ...styles.fontBold,
+                          fontSize: subheaderFontsize,
+                          textDecoration: "underline",
+                          paddingTop: "1%",
+                        }}
+                      >
+                        {item.material}
+                      </Text>
+
+                      {/* column headings, line below */}
+                      <View
+                        style={{
+                          display: "flex",
+                          flexDirection: "row",
+                          borderBottom: "1px",
+                          paddingBottom: "3px",
+                        }}
+                      >
+                        <Text
+                          style={{ ...styles.material, ...styles.fontBold }}
+                        >
+                          Material
+                        </Text>
+                        <Text style={{ ...styles.para, ...styles.fontBold }}>
+                          Para1
+                        </Text>
+                        <Text style={{ ...styles.para, ...styles.fontBold }}>
+                          Para2
+                        </Text>
+                        <Text style={{ ...styles.para, ...styles.fontBold }}>
+                          Qty
+                        </Text>
+                        <Text style={{ ...styles.para, ...styles.fontBold }}>
+                          Weight
+                        </Text>
+                      </View>
+
+                      {/* rows, line below */}
+                      <View
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          borderBottom: "1px",
+                          paddingBottom: "3px",
+                        }}
+                      >
+                        {item.data.map((row, i) => {
+                          return (
+                            <View
+                              key={i}
+                              style={{ display: "flex", flexDirection: "row" }}
+                            >
+                              <Text style={styles.material}>
+                                {row.Mtrl_Code}
+                              </Text>
+                              <Text style={styles.para}>
+                                {row.DynamicPara1}
+                              </Text>
+                              <Text style={styles.para}>
+                                {row.DynamicPara2}
+                              </Text>
+                              <Text style={styles.para}>{row.Qty}</Text>
+                              <Text style={styles.para}>
+                                {parseFloat(row.ScrapWeight || 0).toFixed(2)}
+                              </Text>
+                            </View>
+                          );
+                        })}
+                      </View>
+
+                      {/* total, thick line below */}
+                      <View
+                        style={{
+                          display: "flex",
+                          flexDirection: "row",
+                          borderBottom: "2px",
+                        }}
+                      >
+                        <Text style={styles.emptyblock1}></Text>
+                        <Text
+                          style={{ ...styles.totalFinal, ...styles.fontBold }}
+                        >
+                          Total Quantity and Weight :
+                        </Text>
+                        <Text
+                          style={{ ...styles.qtyFinal, ...styles.fontBold }}
+                        >
+                          {item.totqty}
+                        </Text>
+                        <Text
+                          style={{ ...styles.weightFinal, ...styles.fontBold }}
+                        >
+                          {item.totwt.toFixed(2)}
+                        </Text>
+                        <Text style={{ padding: "3.5%" }}></Text>
+                      </View>
+                    </View>
+                  );
+                })}
+            </View>
+          ) : null}
         </View>
       </View>
     </Page>

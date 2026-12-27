@@ -77,7 +77,7 @@ shapeRouter.get("/getRowByShape", async (req, res, next) => {
       {
         endpoint: "/getRowByShape",
         shape,
-      }
+      },
     );
     next(error);
   }
@@ -109,7 +109,7 @@ shapeRouter.get("/getAllShapeNames", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching shape names", error, {

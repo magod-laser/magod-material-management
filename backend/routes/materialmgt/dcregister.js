@@ -78,7 +78,7 @@ dcRegisterRouter.post("/insert", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error inserting DC register entry", error, {
@@ -126,7 +126,7 @@ dcRegisterRouter.get("/getDCRegisterByID", async (req, res, next) => {
           DC_Id: id,
           found: data.length !== 0,
         });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -135,7 +135,7 @@ dcRegisterRouter.get("/getDCRegisterByID", async (req, res, next) => {
       {
         endpoint: "/getDCRegisterByID",
         DC_Id: id,
-      }
+      },
     );
     next(error);
   }

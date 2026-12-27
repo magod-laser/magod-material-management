@@ -107,7 +107,7 @@ function PofilesMaterials(props) {
       },
       (res) => {
         setRunningNoData(res.runningNoData);
-      }
+      },
     );
   };
 
@@ -136,7 +136,7 @@ function PofilesMaterials(props) {
         obj.Mtrl_Code === rowData.Mtrl_Code &&
         obj.DynamicPara1 === rowData.DynamicPara1 &&
         obj.DynamicPara2 === rowData.DynamicPara2 &&
-        obj.Scrap === rowData.Scrap
+        obj.Scrap === rowData.Scrap,
     );
     setSecondTableData([]);
     setSecondTableData(newArray);
@@ -144,11 +144,11 @@ function PofilesMaterials(props) {
 
   const selectRowSecondFun = (rowData) => {
     const found = thirdTableData.some(
-      (el) => el.MtrlStockID === rowData.MtrlStockID
+      (el) => el.MtrlStockID === rowData.MtrlStockID,
     );
     if (found) {
       const newThirdTableData = thirdTableData.filter(
-        (data) => data !== rowData
+        (data) => data !== rowData,
       );
       setThirdTableData(newThirdTableData);
     } else {
@@ -164,7 +164,7 @@ function PofilesMaterials(props) {
           setConfirmModalOpen(true);
         } else {
           toast.warning(
-            "Select atleast one Material for creating the return voucher"
+            "Select atleast one Material for creating the return voucher",
           );
         }
       } else {
@@ -181,7 +181,7 @@ function PofilesMaterials(props) {
         if (thirdTableData.length > 0) {
           if (runningNoData.Id) {
             toastId.createReturnVoucher = toast.loading(
-              "Creating the Return Voucher"
+              "Creating the Return Voucher",
             );
 
             let newNo = (parseInt(runningNoData.Running_No) + 1).toString();
@@ -221,7 +221,7 @@ function PofilesMaterials(props) {
                     obj.Material === element.Material &&
                     obj.Mtrl_Code === element.Mtrl_Code &&
                     obj.RV_No === element.RV_No &&
-                    obj.Scrap === element.Scrap
+                    obj.Scrap === element.Scrap,
                 );
                 if (filterData.length > 0) {
                   let changeRow = filterData[0];
@@ -261,7 +261,7 @@ function PofilesMaterials(props) {
                         obj.Material === element.Material &&
                         obj.Mtrl_Code === element.Mtrl_Code &&
                         obj.RV_No === element.RV_No &&
-                        obj.Scrap === element.Scrap
+                        obj.Scrap === element.Scrap,
                     ).length > 0
                   )
                 ) {
@@ -342,7 +342,7 @@ function PofilesMaterials(props) {
                         element.Material,
                         MtrlData.Shape,
                         ShapeData,
-                        MtrlData
+                        MtrlData,
                       ) +
                       " /** " +
                       element.Cust_Docu_No;
@@ -364,13 +364,13 @@ function PofilesMaterials(props) {
                       TotalWeightCalculated: parseFloat(
                         element.Scrap === 0
                           ? element.Weight
-                          : element.ScrapWeight
+                          : element.ScrapWeight,
                       ).toFixed(3),
 
                       TotalWeight: parseFloat(
                         element.Scrap != 0
                           ? element.Weight
-                          : element.ScrapWeight
+                          : element.ScrapWeight,
                       ).toFixed(3),
                       UpDated: 0,
                       RvId: element.RvID || 0,
@@ -385,7 +385,7 @@ function PofilesMaterials(props) {
                         } else {
                           toast.error("Uncaught Error (002)");
                         }
-                      }
+                      },
                     );
                   }
 
@@ -415,22 +415,22 @@ function PofilesMaterials(props) {
                             } else {
                               toast.error("unable to update running no");
                             }
-                          }
+                          },
                         );
-                      }
+                      },
                     );
                   }
                 } else {
                   toast.error("Uncaught error while posting data (001)");
                 }
-              }
+              },
             );
           } else {
             toast.error("Unable to create the running no");
           }
         } else {
           toast.error(
-            "Select atleast one Material for creating the return voucher"
+            "Select atleast one Material for creating the return voucher",
           );
         }
       } else {

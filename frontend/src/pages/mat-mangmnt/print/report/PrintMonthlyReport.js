@@ -32,7 +32,7 @@ function PrintMonthlyReport(props) {
           purchaseDetails={props.purchaseDetails}
           saleDetails={props.saleDetails}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

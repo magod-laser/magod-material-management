@@ -54,7 +54,7 @@ storeRouter.get("/getResizeMtrlStockList", async (req, res, next) => {
       {
         endpoint: "/getResizeMtrlStockList",
         Cust_Code,
-      }
+      },
     );
     next(error);
   }
@@ -86,7 +86,7 @@ storeRouter.get("/getMoveStoreMtrlStockByCustomer", async (req, res, next) => {
             {
               endpoint: "/getMoveStoreMtrlStockByCustomer",
               Cust_Code,
-            }
+            },
           );
           return res
             .status(500)
@@ -100,7 +100,7 @@ storeRouter.get("/getMoveStoreMtrlStockByCustomer", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -109,7 +109,7 @@ storeRouter.get("/getMoveStoreMtrlStockByCustomer", async (req, res, next) => {
       {
         endpoint: "/getMoveStoreMtrlStockByCustomer",
         Cust_Code,
-      }
+      },
     );
     next(error);
   }
@@ -140,7 +140,7 @@ storeRouter.get("/getMoveStoreMtrlStockByLocation", async (req, res, next) => {
             {
               endpoint: "/getMoveStoreMtrlStockByLocation",
               LocationNo,
-            }
+            },
           );
           return res
             .status(500)
@@ -153,11 +153,11 @@ storeRouter.get("/getMoveStoreMtrlStockByLocation", async (req, res, next) => {
             endpoint: "/getMoveStoreMtrlStockByLocation",
             LocationNo,
             records: data.length,
-          }
+          },
         );
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -166,7 +166,7 @@ storeRouter.get("/getMoveStoreMtrlStockByLocation", async (req, res, next) => {
       {
         endpoint: "/getMoveStoreMtrlStockByLocation",
         LocationNo,
-      }
+      },
     );
     next(error);
   }
@@ -184,7 +184,7 @@ storeRouter.get(
         endpoint: "/getMoveStoreCustomerMtrlStockByLocation",
         method: req.method,
         LocationNo,
-      }
+      },
     );
 
     try {
@@ -218,7 +218,7 @@ storeRouter.get(
                   {
                     endpoint: "/getMoveStoreCustomerMtrlStockByLocation",
                     LocationNo,
-                  }
+                  },
                 );
                 return res
                   .status(500)
@@ -231,13 +231,13 @@ storeRouter.get(
                   endpoint: "/getMoveStoreCustomerMtrlStockByLocation",
                   LocationNo,
                   records: data.length,
-                }
+                },
               );
 
               res.send(data);
-            }
+            },
           );
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -246,11 +246,11 @@ storeRouter.get(
         {
           endpoint: "/getMoveStoreCustomerMtrlStockByLocation",
           LocationNo,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch latest 500 movable store material stock records
@@ -275,7 +275,7 @@ storeRouter.get("/getMoveStoreMtrlStockByAll", async (req, res, next) => {
             err,
             {
               endpoint: "/getMoveStoreMtrlStockByAll",
-            }
+            },
           );
           return res
             .status(500)
@@ -288,7 +288,7 @@ storeRouter.get("/getMoveStoreMtrlStockByAll", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -296,7 +296,7 @@ storeRouter.get("/getMoveStoreMtrlStockByAll", async (req, res, next) => {
       error,
       {
         endpoint: "/getMoveStoreMtrlStockByAll",
-      }
+      },
     );
     next(error);
   }
@@ -345,7 +345,7 @@ storeRouter.post(
             Message: "Location updated successfully",
             Updated: data.affectedRows,
           });
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -355,11 +355,11 @@ storeRouter.post(
           endpoint: "/updateMtrlstockLocationByMtrlStockId",
           LocationNo,
           MtrlStockID,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 /* 3. Location List */
@@ -404,7 +404,7 @@ storeRouter.get("/getLocationListMtrlStockCount", async (req, res, next) => {
           Location: location,
           Count: count,
         });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching material stock count", error, {
@@ -464,7 +464,7 @@ storeRouter.get("/getStockListByCustCodeFirst", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching stock list summary", error, {
@@ -524,7 +524,7 @@ storeRouter.get("/getStockListByCustCodeSecond", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching stock list details", error, {
@@ -589,7 +589,7 @@ storeRouter.get("/getStockListByCustCodeThird", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching detailed stock list", error, {
@@ -649,7 +649,7 @@ storeRouter.get("/getStockArrivalFirstTable", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -658,7 +658,7 @@ storeRouter.get("/getStockArrivalFirstTable", async (req, res, next) => {
       {
         endpoint: "/getStockArrivalFirstTable",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -712,7 +712,7 @@ storeRouter.get("/getStockArrivalSecondTable", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -721,7 +721,7 @@ storeRouter.get("/getStockArrivalSecondTable", async (req, res, next) => {
       {
         endpoint: "/getStockArrivalSecondTable",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -759,7 +759,7 @@ storeRouter.get("/getStockArrivalThirdTable", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -768,7 +768,7 @@ storeRouter.get("/getStockArrivalThirdTable", async (req, res, next) => {
       {
         endpoint: "/getStockArrivalThirdTable",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -801,11 +801,11 @@ storeRouter.post(
               {
                 endpoint: "/insertStockArrivalMtrlReceiptList",
                 body: req.body,
-              }
+              },
             );
           }
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -814,11 +814,11 @@ storeRouter.post(
         {
           endpoint: "/insertStockArrivalMtrlReceiptList",
           body: req.body,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 /* Stock Dispatch */
@@ -852,7 +852,7 @@ storeRouter.get("/getStockDispatchFirstTable", async (req, res, next) => {
           });
         }
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in getStockDispatchFirstTable", error, {
@@ -892,7 +892,7 @@ storeRouter.get("/getStockDispatchSecondTable", async (req, res, next) => {
           });
         }
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -901,7 +901,7 @@ storeRouter.get("/getStockDispatchSecondTable", async (req, res, next) => {
       {
         endpoint: "/getStockDispatchSecondTable",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -931,7 +931,7 @@ storeRouter.get("/getStockDispatchThirdTable", async (req, res, next) => {
           });
         }
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in getStockDispatchThirdTable", error, {
@@ -977,11 +977,11 @@ storeRouter.post("/insertStockDispatchMtrlSales", async (req, res, next) => {
             {
               endpoint: "/insertStockDispatchMtrlSales",
               payload: req.body,
-            }
+            },
           );
         }
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -990,7 +990,7 @@ storeRouter.post("/insertStockDispatchMtrlSales", async (req, res, next) => {
       {
         endpoint: "/insertStockDispatchMtrlSales",
         payload: req.body,
-      }
+      },
     );
     next(error);
   }
@@ -1026,7 +1026,7 @@ storeRouter.get("/getLocationStockSecond", async (req, res, next) => {
           });
         }
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -1035,7 +1035,7 @@ storeRouter.get("/getLocationStockSecond", async (req, res, next) => {
       {
         endpoint: "/getLocationStockSecond",
         location,
-      }
+      },
     );
     next(error);
   }
@@ -1080,7 +1080,7 @@ storeRouter.get("/getLocationStockThird", async (req, res, next) => {
           });
         }
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -1094,7 +1094,7 @@ storeRouter.get("/getLocationStockThird", async (req, res, next) => {
         para2,
         custcode,
         scrap,
-      }
+      },
     );
     next(error);
   }

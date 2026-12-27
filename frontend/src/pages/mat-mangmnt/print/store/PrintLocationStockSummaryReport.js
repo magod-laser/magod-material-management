@@ -28,7 +28,7 @@ function PrintLocationStockSummaryReport(props) {
           formHeader={props.formHeader}
           tableData={props.tableData}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

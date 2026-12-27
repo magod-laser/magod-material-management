@@ -26,7 +26,7 @@ custBomListRouter.get("/allCustBomList", async (req, res, next) => {
           endpoint: "/allCustBomList",
         });
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching customer BOM list", error, {
@@ -70,7 +70,7 @@ custBomListRouter.post("/getCustBomId", async (req, res, next) => {
           records: data.length,
         });
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching customer BOM entry", error, {

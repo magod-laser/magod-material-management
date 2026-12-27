@@ -26,7 +26,7 @@ customerRouter.get("/allcustomers", async (req, res, next) => {
           endpoint: "/allcustomers",
         });
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching all customers list", error, {
@@ -64,16 +64,16 @@ customerRouter.get("/getCustomerByCustCode", async (req, res, next) => {
 
         infoLogger.info(
           `Fetched customer details successfully for Cust_Code = ${code}`,
-          { endpoint }
+          { endpoint },
         );
         res.send(data[0]);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
       `Unexpected error fetching customer details for Cust_Code = ${code}`,
       error,
-      { endpoint }
+      { endpoint },
     );
     next(error);
   }

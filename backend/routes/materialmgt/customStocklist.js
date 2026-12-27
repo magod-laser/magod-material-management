@@ -83,7 +83,7 @@ customStockList.get("/materialStockList2", async (req, res, next) => {
         errorLogger.error(
           "Error fetching material stock list (detailed)",
           err,
-          { endpoint: "/materialStockList2" }
+          { endpoint: "/materialStockList2" },
         );
         return res
           .status(500)
@@ -99,7 +99,7 @@ customStockList.get("/materialStockList2", async (req, res, next) => {
     errorLogger.error(
       "Unexpected error fetching material stock list (detailed)",
       error,
-      { endpoint: "/materialStockList2" }
+      { endpoint: "/materialStockList2" },
     );
     next(error);
   }
@@ -137,7 +137,7 @@ customStockList.get("/materialStockList3", async (req, res, next) => {
         errorLogger.error(
           "Error fetching material stock list (with dynamic params)",
           err,
-          { endpoint: "/materialStockList3" }
+          { endpoint: "/materialStockList3" },
         );
         return res
           .status(500)
@@ -146,7 +146,7 @@ customStockList.get("/materialStockList3", async (req, res, next) => {
 
       infoLogger.info(
         "Fetched material stock list (with dynamic params) successfully",
-        { endpoint: "/materialStockList3" }
+        { endpoint: "/materialStockList3" },
       );
       res.send(data);
     });
@@ -154,7 +154,7 @@ customStockList.get("/materialStockList3", async (req, res, next) => {
     errorLogger.error(
       "Unexpected error fetching material stock list (with dynamic params)",
       error,
-      { endpoint: "/materialStockList3" }
+      { endpoint: "/materialStockList3" },
     );
     next(error);
   }

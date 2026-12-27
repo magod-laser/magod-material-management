@@ -189,6 +189,59 @@ const PrintDailyReportInvoiceTable = (props) => (
               </>
             );
           })}
+
+          {/* Grand total of all materials */}
+          <View
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              borderBottom: "1px",
+              padding: "0.6%",
+            }}
+          >
+            <Text style={styles.invno}></Text>
+            <Text style={styles.customer}></Text>
+            <Text style={{ ...styles.material, ...styles.fontBold }}>
+              Grand Total
+            </Text>
+            <Text style={{ ...styles.weight, ...styles.fontBold }}>
+              {props.tableData
+                .reduce((sum, item) => sum + parseFloat(item.totwt || 0), 0)
+                .toFixed(3)}
+            </Text>
+          </View>
+        </View>
+
+        {/* Signatures */}
+        <View
+          wrap={false}
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "space-around",
+            padding: "3%",
+            marginTop: "10px",
+          }}
+        >
+          <Text
+            style={{
+              ...styles.fontBold,
+              fontSize: subheaderFontsize,
+              textDecoration: "underline",
+            }}
+          >
+            Dispatch Incharge
+          </Text>
+          <Text
+            style={{
+              ...styles.fontBold,
+              fontSize: subheaderFontsize,
+              textDecoration: "underline",
+            }}
+          >
+            Material Incharge
+          </Text>
         </View>
       </View>
     </Page>

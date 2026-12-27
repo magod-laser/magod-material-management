@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { formatDate, getWeight } from "../../../../utils";
+import {
+  formatDate,
+  getWeight,
+  preventNumScroll,
+  preventArrowIncrement,
+} from "../../../../utils";
 import { toast } from "react-toastify";
 import CreateYesNoModal from "../../components/CreateYesNoModal";
 import DeleteSerialYesNoModal from "../../components/DeleteSerialYesNoModal";
@@ -251,32 +256,60 @@ function NewSheetsUnits(props) {
   };
 
   // Handles material selection and updates part details, shape, and UI labels
+
   let changeMtrl = async (name, value) => {
     const newSelectedMtrl = value ? [{ Mtrl_Code: value }] : [];
     setSelectedMtrl(newSelectedMtrl);
+
     mtrlDetails.map((material) => {
       if (material.Mtrl_Code === value) {
         let url1 = endpoints.getRowByMtrlCode + "?code=" + value;
+
         getRequest(url1, async (mtrlData) => {
           let Mtrlshape = mtrlData.Shape;
           setShape(Mtrlshape);
+
           inputPart.shapeMtrlId = mtrlData.ShapeMtrlID;
+
           let gradeID =
             endpoints.getGradeID + "?gradeid=" + mtrlData.MtrlGradeID;
+
           getRequest(gradeID, async (gradeData) => {
             inputPart.material = gradeData.Material;
-          });
-          let url2 = endpoints.getRowByShape + "?shape=" + mtrlData.Shape;
-          getRequest(url2, async (shapeData) => {
-            if (!shapeData.ShapeID) {
-              toast.error(
-                "ShapeID for MtrlCode doesnot exist please select other material"
-              );
-              return;
-            }
 
-            inputPart.shapeID = shapeData.ShapeID;
-            setInputPart(inputPart);
+            let url2 = endpoints.getRowByShape + "?shape=" + mtrlData.Shape;
+
+            getRequest(url2, async (shapeData) => {
+              if (!shapeData.ShapeID) {
+                toast.error(
+                  "ShapeID for MtrlCode doesnot exist please select other material",
+                );
+                return;
+              }
+
+              inputPart.shapeID = shapeData.ShapeID;
+
+              setInputPart((prev) => ({
+                ...prev,
+                shapeID: shapeData.ShapeID,
+              }));
+
+              postRequest(
+                endpoints.updateMtrlReceiptDetails,
+                {
+                  ...inputPart,
+                  [name]: value,
+                  shapeID: inputPart.shapeID,
+                  shapeMtrlId: inputPart.shapeMtrlId,
+                  material: inputPart.material,
+                },
+                (data) => {
+                  if (data.affectedRows === 0) {
+                    toast.error("Record Not Updated");
+                  }
+                },
+              );
+            });
           });
         });
 
@@ -285,57 +318,44 @@ function NewSheetsUnits(props) {
         }
 
         if (material.Shape === "Sheet") {
-          // Sheet
           setPara1Label("Width");
           setPara2Label("Length");
           setPara3Label("");
           setUnitLabel1("mm");
           setUnitLabel2("mm");
           setSheetRowSelect(true);
-        } else {
-          setSheetRowSelect(false);
-        }
+        } else setSheetRowSelect(false);
 
         if (material.Shape === "Plate") {
-          // Plate
           setPara1Label("Length");
           setPara2Label("Width");
           setPara3Label("");
           setUnitLabel1("mm");
           setUnitLabel2("mm");
           setPlateRowSelect(true);
-        } else {
-          setPlateRowSelect(false);
-        }
+        } else setPlateRowSelect(false);
 
         if (
           material.Shape === "Tube Square" ||
           material.Shape === "Tube Rectangle" ||
           material.Shape === "Tube Round"
         ) {
-          // Tube
           setPara1Label("Length");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("mm");
           setTubeRowSelect(true);
-        } else {
-          setTubeRowSelect(false);
-        }
+        } else setTubeRowSelect(false);
 
         if (material.Shape === "Tiles" || material.Shape === "Strip") {
-          // Titles, Strip
           setPara1Label("");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("");
           setTilesStripRowSelect(true);
-        } else {
-          setTilesStripRowSelect(false);
-        }
+        } else setTilesStripRowSelect(false);
 
         if (material.Shape === "Block") {
-          // Block
           setPara1Label("Length");
           setPara2Label("Width");
           setPara3Label("Height");
@@ -343,61 +363,56 @@ function NewSheetsUnits(props) {
           setUnitLabel2("mm");
           setUnitLabel3("mm");
           setBlockRowSelect(true);
-        } else {
-          setBlockRowSelect(false);
-        }
+        } else setBlockRowSelect(false);
 
         if (material.Shape === "Cylinder") {
-          // Cylinder
           setPara1Label("Volume");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("CubicMtr");
           setCylinderRowSelect(true);
-        } else {
-          setCylinderRowSelect(false);
-        }
+        } else setCylinderRowSelect(false);
 
         if (material.Shape === "Units") {
-          // Units
           setPara1Label("Qty");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("Nos");
           setUnitRowSelect(true);
-        } else {
-          setUnitRowSelect(false);
-        }
+        } else setUnitRowSelect(false);
       }
     });
 
-    setInputPart((preValue) => {
-      return {
-        ...preValue,
-        [name]: value,
-      };
-    });
+    setInputPart((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
+    // Sizes belong to the old material, so they are entered again
     inputPart[name] = value;
-    setInputPart(inputPart);
+    inputPart.dynamicPara1 = 0;
+    inputPart.dynamicPara2 = 0;
+    inputPart.dynamicPara3 = 0;
 
-    await delay(500);
-    //update database row
-    postRequest(endpoints.updateMtrlReceiptDetails, inputPart, (data) => {
-      if (data.affectedRows !== 0) {
-      } else {
-        toast.error("Record Not Updated");
-      }
+    setInputPart({
+      ...inputPart,
+      [name]: value,
+      dynamicPara1: 0,
+      dynamicPara2: 0,
+      dynamicPara3: 0,
     });
 
-    //update table grid
+    // UPDATE TABLE GRID (the selected row, not only the last added one)
     const newArray = materialArray.map((p) =>
-      p.id === partUniqueId
+      p.id === inputPart.id
         ? {
             ...p,
             [name]: value,
+            dynamicPara1: 0,
+            dynamicPara2: 0,
+            dynamicPara3: 0,
           }
-        : p
+        : p,
     );
     setMaterialArray(newArray);
   };
@@ -437,7 +452,7 @@ function NewSheetsUnits(props) {
         } else {
           toast.error("Record Not Inserted");
         }
-      }
+      },
     );
   };
 
@@ -454,7 +469,7 @@ function NewSheetsUnits(props) {
         } else {
           toast.error("Record Not Updated");
         }
-      }
+      },
     );
   };
 
@@ -467,7 +482,7 @@ function NewSheetsUnits(props) {
       toast.error("Please Enter Customer Document Material Reference");
     } else if (formHeader.weight === "") {
       toast.error(
-        "Enter the Customer Material Weight as per Customer Document"
+        "Enter the Customer Material Weight as per Customer Document",
       );
     } else if (parseFloat(inputPart.accepted) > parseFloat(inputPart.qty)) {
       toast.error("Accepted value should be less than or equal to Received");
@@ -488,7 +503,10 @@ function NewSheetsUnits(props) {
           if (
             materialArray[i].mtrlCode == "" ||
             materialArray[i].qty == "" ||
-            materialArray[i].accepted == ""
+            materialArray[i].accepted == "" ||
+            materialArray[i].accepted == 0 ||
+            materialArray[i].accepted == "0.00" ||
+            materialArray[i].accepted == 0.0
           ) {
             flag1 = 1;
           }
@@ -506,7 +524,7 @@ function NewSheetsUnits(props) {
           toast.error("Please fill correct Material details");
         } else if (flag1 === 2) {
           toast.error(
-            "Accepted value should be less than or equal to Received"
+            "Accepted value should be less than or equal to Received",
           );
         } else if (flag1 === 3) {
           toast.error("Total weight should not be 0, Please check");
@@ -545,7 +563,7 @@ function NewSheetsUnits(props) {
         formHeader.weight === undefined)
     ) {
       toast.error(
-        "Enter the Customer Material Weight as per Customer Document"
+        "Enter the Customer Material Weight as per Customer Document",
       );
     } else {
       let flag1 = 0;
@@ -648,12 +666,12 @@ function NewSheetsUnits(props) {
               "/MaterialManagement/Receipt/CustomerJobWork/SheetsAndOthers/New",
               {
                 replace: true,
-              }
+              },
             );
             window.location.reload();
           }
         }
-      }
+      },
     );
   };
 
@@ -662,14 +680,27 @@ function NewSheetsUnits(props) {
     setBoolVal3(false);
 
     const isAnyMtrlCodeEmpty = materialArray.some(
-      (item) => item.mtrlCode === ""
+      (item) => item.mtrlCode === "",
     );
 
     if (isAnyMtrlCodeEmpty) {
       toast.error("Select Material for the Inserted row");
       return;
     }
-    let newSerialNumber = serialNumber + 1;
+
+    let maxSerialNumber = 0;
+    if (materialArray.length > 0) {
+      materialArray.forEach((item) => {
+        if (item.srl) {
+          const serialNum = parseInt(item.srl, 10);
+          if (!isNaN(serialNum) && serialNum > maxSerialNumber) {
+            maxSerialNumber = serialNum;
+          }
+        }
+      });
+    }
+
+    let newSerialNumber = maxSerialNumber + 1;
     let srl = (newSerialNumber <= 9 ? "0" : "") + newSerialNumber;
 
     setSerialNumber(newSerialNumber);
@@ -750,6 +781,7 @@ function NewSheetsUnits(props) {
         setInsCheck(true);
       } else {
         inputPart.inspected = false;
+        inputPart.accepted = 0;
         setBoolVal5(false);
         setInsCheck(false);
       }
@@ -767,7 +799,7 @@ function NewSheetsUnits(props) {
       if (e.target.value) {
         if (parseFloat(inputPart.accepted) > parseFloat(inputPart.qty)) {
           toast.error(
-            "Accepted value should be less than or equal to Received"
+            "Accepted value should be less than or equal to Received",
           );
         } else {
           let url = endpoints.getSpecific_Wt + "?code=" + inputPart.mtrlCode;
@@ -778,17 +810,17 @@ function NewSheetsUnits(props) {
                 data,
                 parseFloat(inputPart.dynamicPara1),
                 parseFloat(inputPart.dynamicPara2),
-                parseFloat(inputPart.dynamicPara3)
+                parseFloat(inputPart.dynamicPara3),
               );
 
             TotalWeightCalculated = TotalWeightCalculated / (1000 * 1000);
 
             inputPart.totalWeightCalculated = parseFloat(
-              TotalWeightCalculated
+              TotalWeightCalculated,
             ).toFixed(3);
 
             inputPart.totalWeight = parseFloat(TotalWeightCalculated).toFixed(
-              3
+              3,
             );
 
             inputPart["TotalWeightCalculated"] = TotalWeightCalculated;
@@ -799,7 +831,7 @@ function NewSheetsUnits(props) {
             postRequest(
               endpoints.updateHeaderMaterialReceiptRegister,
               formHeader,
-              (data) => {}
+              (data) => {},
             );
 
             //update material array:
@@ -812,7 +844,7 @@ function NewSheetsUnits(props) {
                     inspected: inputPart.inspected == true ? 1 : 0,
                     totalWeightCalculated: inputPart.totalWeightCalculated,
                   }
-                : p
+                : p,
             );
             setMaterialArray(newArray);
 
@@ -838,7 +870,7 @@ function NewSheetsUnits(props) {
               (data) => {
                 if (data.affectedRows !== 0) {
                 }
-              }
+              },
             );
           });
         }
@@ -858,8 +890,13 @@ function NewSheetsUnits(props) {
             [name]: formattedValue,
             qty: inputPart.qty,
             inspected: inputPart.inspected == true ? 1 : 0,
+            // accepted: name === "qty" ? 0 : p.accepted,
+            accepted:
+              name === "qty" || (name === "inspected" && !e.target.checked)
+                ? 0
+                : p.accepted,
           }
-        : p
+        : p,
     );
     setMaterialArray(newArray);
     await delay(500);
@@ -867,7 +904,7 @@ function NewSheetsUnits(props) {
     postRequest(
       endpoints.updateMtrlReceiptDetailsAfter,
       inputPart,
-      (data) => {}
+      (data) => {},
     );
     await delay(500);
   };
@@ -878,6 +915,7 @@ function NewSheetsUnits(props) {
     clickToSelect: true,
     bgColor: "#8A92F0",
     onSelect: (row, isSelect, rowIndex, e) => {
+      setBoolVal3(false);
       setSelectedMtrl([{ Mtrl_Code: row.mtrlCode }]);
       setCheckboxState(row.updated);
 
@@ -1036,7 +1074,7 @@ function NewSheetsUnits(props) {
           data,
           parseFloat(inputPart.dynamicPara1),
           parseFloat(inputPart.dynamicPara2),
-          parseFloat(inputPart.dynamicPara3)
+          parseFloat(inputPart.dynamicPara3),
         );
 
         const finalWeight = Math.round(weight * 0.000001 * 100) / 100;
@@ -1085,7 +1123,7 @@ function NewSheetsUnits(props) {
         postRequest(
           endpoints.updateMtrlReceiptDetailsUpdated,
           updateObj,
-          async (data) => {}
+          async (data) => {},
         );
         //update checkbox
         for (let i = 0; i < materialArray.length; i++) {
@@ -1117,14 +1155,14 @@ function NewSheetsUnits(props) {
         async (data) => {
           if (data.countResult[0].count < parseFloat(inputPart.accepted)) {
             toast.error(
-              "Received Material Already used, to return create a Issue Voucher"
+              "Received Material Already used, to return create a Issue Voucher",
             );
             return;
           } else {
             // Validate if the material is already in use for production
             if (data.inUseResult[0].inUseCount > 0) {
               toast.error(
-                "Material already in use for production, cannot take out from stock"
+                "Material already in use for production, cannot take out from stock",
               );
               return;
             } else {
@@ -1148,7 +1186,7 @@ function NewSheetsUnits(props) {
               }
             }
           }
-        }
+        },
       );
 
       let updateObj = {
@@ -1158,7 +1196,7 @@ function NewSheetsUnits(props) {
       await postRequest(
         endpoints.updateMtrlReceiptDetailsUpdated,
         updateObj,
-        async (data) => {}
+        async (data) => {},
       );
 
       await updateStockRegister();
@@ -1175,7 +1213,7 @@ function NewSheetsUnits(props) {
 
       const response = await postRequest(
         endpoints.updateAfterRemoveStock,
-        requestData
+        requestData,
       );
     } catch (error) {
       console.error("Error updating Stock Register:", error);
@@ -1221,7 +1259,7 @@ function NewSheetsUnits(props) {
 
           const sumTotalWeightCalculated = newArray.reduce(
             (sum, obj) => sum + parseFloat(obj.totalWeightCalculated),
-            0
+            0,
           );
 
           setCalcWeightVal(sumTotalWeightCalculated.toFixed(3));
@@ -1238,7 +1276,7 @@ function NewSheetsUnits(props) {
             (data) => {
               if (data.affectedRows !== 0) {
               }
-            }
+            },
           );
         }
       });
@@ -1264,18 +1302,18 @@ function NewSheetsUnits(props) {
           material.Shape !== "Units" &&
           material.Shape !== "Cylinder" &&
           material.Shape !== null &&
-          material.Mtrl_Code !== ""
+          material.Mtrl_Code !== "",
       );
     } else if (props.type === "units") {
       return mtrlDetails.filter(
         (material) =>
           material.Shape === "Units" &&
           material.Shape !== null &&
-          material.Mtrl_Code !== ""
+          material.Mtrl_Code !== "",
       );
     } else {
       return mtrlDetails.filter(
-        (material) => material.Shape !== null && material.Mtrl_Code !== ""
+        (material) => material.Shape !== null && material.Mtrl_Code !== "",
       );
     }
   };
@@ -1369,7 +1407,10 @@ function NewSheetsUnits(props) {
               type="number"
               name="weight"
               autoComplete="off"
-              onKeyDown={blockInvalidChar}
+              onKeyDown={(e) => {
+                blockInvalidChar(e);
+                preventArrowIncrement(e);
+              }}
               min="0"
               required
               // value={formHeader.weight}
@@ -1380,6 +1421,7 @@ function NewSheetsUnits(props) {
               }
               onChange={InputHeaderEvent}
               disabled={boolVal4}
+              onWheel={preventNumScroll}
             />
           </div>
         </div>
@@ -1420,7 +1462,7 @@ function NewSheetsUnits(props) {
                         </option>
                       ) : (
                         ""
-                      )
+                      ),
                     )
                   : custdata.map((customer, index) => (
                       <option key={index} value={customer.Cust_Code}>
@@ -1696,10 +1738,14 @@ function NewSheetsUnits(props) {
                             }
                             disabled={boolVal5 || materialArray.length === 0}
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1722,11 +1768,15 @@ function NewSheetsUnits(props) {
                                 : inputPart.dynamicPara2
                             }
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1755,10 +1805,14 @@ function NewSheetsUnits(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1781,11 +1835,15 @@ function NewSheetsUnits(props) {
                                 : inputPart.dynamicPara2
                             }
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1814,10 +1872,14 @@ function NewSheetsUnits(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1850,10 +1912,14 @@ function NewSheetsUnits(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1876,11 +1942,15 @@ function NewSheetsUnits(props) {
                                 : inputPart.dynamicPara2
                             }
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1904,11 +1974,15 @@ function NewSheetsUnits(props) {
                                 : inputPart.dynamicPara3
                             }
                             min="0"
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1936,11 +2010,15 @@ function NewSheetsUnits(props) {
                                 : inputPart.dynamicPara1
                             }
                             disabled={boolVal5}
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             min="0"
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1967,12 +2045,16 @@ function NewSheetsUnits(props) {
                                 ? ""
                                 : inputPart.dynamicPara1
                             }
-                            onKeyDown={blockInvalidQtyChar}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             disabled={boolVal5}
                             min="0"
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -2001,13 +2083,17 @@ function NewSheetsUnits(props) {
                             ? ""
                             : inputPart.qty
                         }
-                        onKeyDown={blockInvalidQtyChar}
+                        onKeyDown={(e) => {
+                          blockInvalidQtyChar(e);
+                          preventArrowIncrement(e);
+                        }}
                         disabled={
                           boolVal3 || boolVal4 || materialArray.length === 0
                         }
                         onChange={(e) => {
                           changeMaterialHandle(e, inputPart.id);
                         }}
+                        onWheel={preventNumScroll}
                       />
                     </div>
 
@@ -2043,10 +2129,14 @@ function NewSheetsUnits(props) {
                         }
                         disabled={boolVal3 || boolVal4 || !boolVal5}
                         min="0"
-                        onKeyDown={blockInvalidQtyChar}
+                        onKeyDown={(e) => {
+                          blockInvalidQtyChar(e);
+                          preventArrowIncrement(e);
+                        }}
                         onChange={(e) => {
                           changeMaterialHandle(e, inputPart.id);
                         }}
+                        onWheel={preventNumScroll}
                       />
                     </div>
 
@@ -2110,7 +2200,10 @@ function NewSheetsUnits(props) {
                             ? ""
                             : inputPart.totalWeight
                         }
-                        onKeyDown={blockInvalidChar}
+                        onKeyDown={(e) => {
+                          blockInvalidChar(e);
+                          preventArrowIncrement(e);
+                        }}
                         min="0"
                         onChange={(e) => {
                           changeMaterialHandle(e, inputPart.id);
@@ -2118,6 +2211,7 @@ function NewSheetsUnits(props) {
                         disabled={
                           boolVal3 || boolVal4 || materialArray.length === 0
                         }
+                        onWheel={preventNumScroll}
                       />
                     </div>
                   </div>

@@ -62,7 +62,7 @@ function SheetResizeForm() {
       setSelectedTableRows(
         selectedTableRows.filter((obj) => {
           return obj.MtrlStockID !== row.MtrlStockID;
-        })
+        }),
       );
     } else {
       setSelectedTableRows([...selectedTableRows, row]);
@@ -286,7 +286,7 @@ function SheetResizeForm() {
                     }}
                     className={
                       selectedTableRows.some(
-                        (ele) => ele.MtrlStockID === val.MtrlStockID
+                        (ele) => ele.MtrlStockID === val.MtrlStockID,
                       )
                         ? "rowSelectedClass"
                         : ""

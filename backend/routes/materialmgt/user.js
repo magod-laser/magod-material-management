@@ -70,7 +70,7 @@ userRouter.post(`/login`, jsonParser, async (req, res, next) => {
                   ...new Set(
                     mdata
                       .map((menu) => menu.ModuleId)
-                      .filter((id) => id !== null)
+                      .filter((id) => id !== null),
                   ),
                 ];
 
@@ -87,7 +87,7 @@ userRouter.post(`/login`, jsonParser, async (req, res, next) => {
                   data: { ...data, access: menuarray },
                   moduleIds: moduleIds,
                 });
-              }
+              },
             );
           } else {
             res.send(createError.Unauthorized("Invalid Username/Password"));
@@ -101,7 +101,7 @@ userRouter.post(`/login`, jsonParser, async (req, res, next) => {
             endpoint: "/login",
           });
         }
-      }
+      },
     );
   } catch (error) {
     next(error);
@@ -131,7 +131,7 @@ userRouter.post(`/savemenurolemapping`, async (req, res, next) => {
             });
           }
           inRole = dr.length > 0 ? dr[0]["Role"] : null;
-        }
+        },
       );
     }
 
@@ -147,10 +147,10 @@ userRouter.post(`/savemenurolemapping`, async (req, res, next) => {
               {
                 endpoint: "/savemenurolemapping",
                 role: data[0]["role"],
-              }
+              },
             );
           }
-        }
+        },
       );
 
       for (let i = 0; i < data.length; i++) {
@@ -193,17 +193,17 @@ userRouter.post(`/savemenurolemapping`, async (req, res, next) => {
                               endpoint: "/savemenurolemapping",
                               role: data[i]["role"],
                               MenuId: menuid[0]["Id"],
-                            }
+                            },
                           );
                         }
                         msg = "success";
-                      }
+                      },
                     );
                   }
-                }
+                },
               );
             }
-          }
+          },
         );
       }
 
@@ -234,10 +234,10 @@ userRouter.post(`/savemenurolemapping`, async (req, res, next) => {
                     });
                   }
                   msg = "success";
-                }
+                },
               );
             }
-          }
+          },
         );
       }
 
@@ -272,7 +272,7 @@ userRouter.post(`/getusers`, async (req, res, next) => {
         }
 
         res.send(d);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching active users", error, {
@@ -317,15 +317,15 @@ userRouter.post(`/delusers`, async (req, res, next) => {
                   err,
                   {
                     endpoint: "/delusers",
-                  }
+                  },
                 );
               }
               const msg = "success";
               res.send({ d, status: msg });
-            }
+            },
           );
         }
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error deleting user", error, {
@@ -392,10 +392,10 @@ userRouter.post(`/saveusers`, async (req, res, next) => {
                     }
                     msg = "success";
                     res.send({ d, status: msg });
-                  }
+                  },
                 );
               }
-            }
+            },
           );
         } else {
           // Update existing user
@@ -429,13 +429,13 @@ userRouter.post(`/saveusers`, async (req, res, next) => {
                     }
                     msg = "updated";
                     res.send({ d, status: msg });
-                  }
+                  },
                 );
               }
-            }
+            },
           );
         }
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error saving/updating user", error, {
@@ -541,12 +541,12 @@ userRouter.post(`/adduserroles`, async (req, res, next) => {
                 });
               }
               res.send({ status: "success" });
-            }
+            },
           );
         } else {
           res.send({ status: "updated" });
         }
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error adding user role", error, {
@@ -578,7 +578,7 @@ userRouter.post(`/deluserroles`, async (req, res, next) => {
             role: oldrole,
           });
         }
-      }
+      },
     );
 
     // Delete the role
@@ -594,7 +594,7 @@ userRouter.post(`/deluserroles`, async (req, res, next) => {
         }
 
         res.send({ status: "Deleted" });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error deleting user role", error, {
@@ -641,7 +641,7 @@ userRouter.post(`/addusermodules`, async (req, res, next) => {
                   });
                 }
                 res.send(updata);
-              }
+              },
             );
           } else {
             // Insert new module
@@ -666,13 +666,13 @@ userRouter.post(`/addusermodules`, async (req, res, next) => {
                         });
                       }
                       res.send(allModules);
-                    }
+                    },
                   );
                 }
-              }
+              },
             );
           }
-        }
+        },
       );
     }
   } catch (error) {
@@ -709,7 +709,7 @@ userRouter.post(`/getrolemenus`, async (req, res, next) => {
         }
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching role menus", error, {
@@ -740,7 +740,7 @@ userRouter.post(`/getusermenus`, async (req, res, next) => {
         }
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching user menus", error, {
@@ -773,7 +773,7 @@ userRouter.post(`/delusermenus`, async (req, res, next) => {
         }
 
         res.send({ status: "Deleted" });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error deleting user menu", error, {
@@ -822,7 +822,7 @@ userRouter.post(`/addusermenus`, async (req, res, next) => {
                   });
                 }
                 res.send({ status: "Updated" });
-              }
+              },
             );
           } else {
             // Insert new menu
@@ -848,13 +848,13 @@ userRouter.post(`/addusermenus`, async (req, res, next) => {
                         });
                       }
                       res.send({ status: "success" });
-                    }
+                    },
                   );
                 }
-              }
+              },
             );
           }
-        }
+        },
       );
     }
   } catch (error) {
@@ -916,7 +916,9 @@ userRouter.post("/fetchMenuUrls", async (req, res, next) => {
 
               const moduleIds = [
                 ...new Set(
-                  mdata.map((menu) => menu.ModuleId).filter((id) => id !== null)
+                  mdata
+                    .map((menu) => menu.ModuleId)
+                    .filter((id) => id !== null),
                 ),
               ];
 
@@ -930,7 +932,7 @@ userRouter.post("/fetchMenuUrls", async (req, res, next) => {
                 data: { ...data, access: menuarray },
                 moduleIds: moduleIds,
               });
-            }
+            },
           );
         } else {
           res.send(createError.Unauthorized("Invalid Username"));
@@ -938,7 +940,7 @@ userRouter.post("/fetchMenuUrls", async (req, res, next) => {
             endpoint: "/fetchMenuUrls",
           });
         }
-      }
+      },
     );
   } catch (error) {
     next(error);

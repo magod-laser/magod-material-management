@@ -10,6 +10,7 @@ import { FaArrowUp } from "react-icons/fa";
 import axios from "axios";
 import { pdf } from "@react-pdf/renderer";
 import PrintPartsDCTable from "../../../print/return/PrintPartsDCTable";
+import { preventNumScroll, preventArrowIncrement } from "../../../../../utils";
 
 const { getRequest, postRequest } = require("../../../../api/apiinstance");
 const { endpoints } = require("../../../../api/constants");
@@ -56,6 +57,8 @@ function OutwordPartIssueVocher(props) {
     RV_Remarks: "",
   });
 
+  const formType = location.state?.type;
+
   const userData = JSON.parse(localStorage.getItem("userData") || "{}");
 
   const [formData, setFormData] = useState({ unitName: userData.UnitName });
@@ -82,7 +85,7 @@ function OutwordPartIssueVocher(props) {
         PkngDCDate: data.PkngDCDate,
         TotalWeight: parseFloat(data.TotalWeight).toFixed(3),
         TotalCalculatedWeight: parseFloat(data.TotalCalculatedWeight).toFixed(
-          3
+          3,
         ),
         Dc_ID: data.Dc_ID,
         IVStatus: data.IVStatus,
@@ -127,7 +130,7 @@ function OutwordPartIssueVocher(props) {
         } else {
           toast.error("Record Not Updated");
         }
-      }
+      },
     );
     //}
   };
@@ -162,7 +165,7 @@ function OutwordPartIssueVocher(props) {
       },
       (res) => {
         setRunningNoData(res.runningNoData);
-      }
+      },
     );
   };
 
@@ -174,12 +177,7 @@ function OutwordPartIssueVocher(props) {
       if (
         element.TotalWeight === null ||
         element.TotalWeight === "null" ||
-        element.TotalWeight === "" ||
-        element.TotalWeight === 0 ||
-        element.TotalWeight === "0" ||
-        element.TotalWeight === "0.000" ||
-        element.TotalWeight === "0.00" ||
-        element.TotalWeight === 0.0
+        element.TotalWeight === ""
       ) {
         flag = false;
         break;
@@ -236,7 +234,7 @@ function OutwordPartIssueVocher(props) {
           dcRegister={dcRegister}
           totalQTYVar={totalQTYVar}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File(
@@ -244,7 +242,7 @@ function OutwordPartIssueVocher(props) {
         `${formHeader?.IV_No || "OutwardVoucher"}.pdf`,
         {
           type: "application/pdf",
-        }
+        },
       );
 
       const formData = new FormData();
@@ -489,7 +487,11 @@ function OutwordPartIssueVocher(props) {
                   // min="0"
                   name="TotalWeight"
                   value={formHeader.TotalWeight}
-                  onKeyDown={numbValidations}
+                  onWheel={preventNumScroll}
+                  onKeyDown={(e) => {
+                    numbValidations(e);
+                    preventArrowIncrement(e);
+                  }}
                   onChange={(e) => {
                     if (
                       e.target.value === "" ||
@@ -497,7 +499,7 @@ function OutwordPartIssueVocher(props) {
                     ) {
                       e.target.value = e.target.value.replace(
                         /(\.\d{3})\d+/,
-                        "$1"
+                        "$1",
                       );
 
                       if (parseInt(e.target.value) < 0) {
@@ -507,7 +509,7 @@ function OutwordPartIssueVocher(props) {
 
                       InputHeaderEvent(
                         e.target.name,
-                        parseFloat(e.target.value || 0)
+                        parseFloat(e.target.value || 0),
                       );
                     } else {
                       toast.warning("Actual Weight can't be greater then 10Cr");
@@ -626,7 +628,21 @@ function OutwordPartIssueVocher(props) {
             className="button-style me-3"
             id="btnclose"
             type="submit"
-            onClick={() => nav("/MaterialManagement")}
+            onClick={() => {
+              if (formType === "pendingDispatch") {
+                nav(
+                  "/MaterialManagement/Return/CustomerJobWork/PendingDispatchList",
+                );
+              } else if (formType === "customerIVList") {
+                nav(
+                  "/MaterialManagement/Return/CustomerJobWork/CustomerIVList",
+                );
+              } else if (formType === "returnCancelled") {
+                nav("/MaterialManagement/Return/CustomerJobWork/Cancelled");
+              } else {
+                nav("/MaterialManagement");
+              }
+            }}
           >
             Close
           </button>
@@ -719,7 +735,11 @@ function OutwordPartIssueVocher(props) {
                         <input
                           type="number"
                           value={val.UnitWt}
-                          onKeyDown={numbValidations}
+                          onWheel={preventNumScroll}
+                          onKeyDown={(e) => {
+                            numbValidations(e);
+                            preventArrowIncrement(e);
+                          }}
                           onChange={(e) => {
                             if (
                               e.target.value === "" ||
@@ -727,7 +747,7 @@ function OutwordPartIssueVocher(props) {
                             ) {
                               e.target.value = e.target.value.replace(
                                 /(\.\d{3})\d+/,
-                                "$1"
+                                "$1",
                               );
 
                               if (parseInt(e.target.value) < 0) {
@@ -739,7 +759,7 @@ function OutwordPartIssueVocher(props) {
                               handleChangeWeightTotalCal();
                             } else {
                               toast.warning(
-                                "Unit Weight can't be greater then 10Cr"
+                                "Unit Weight can't be greater then 10Cr",
                               );
                               e.preventDefault();
                             }
@@ -771,11 +791,11 @@ function OutwordPartIssueVocher(props) {
                               updateChange(
                                 key,
                                 e.target.value || "",
-                                "Remarks"
+                                "Remarks",
                               );
                             } else {
                               toast.warning(
-                                "Remarks can be only 150 characters"
+                                "Remarks can be only 150 characters",
                               );
                               e.preventDefault();
                             }

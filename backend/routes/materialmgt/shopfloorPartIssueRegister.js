@@ -15,7 +15,7 @@ shopfloorPartIssueRegisterRouter.post(
         method: req.method,
         IssueID: Id,
         Status: status,
-      }
+      },
     );
 
     try {
@@ -31,7 +31,7 @@ shopfloorPartIssueRegisterRouter.post(
                 endpoint: "/updateStatusShopfloorPartIssueRegister",
                 IssueID: Id,
                 Status: status,
-              }
+              },
             );
             return res
               .status(500)
@@ -45,7 +45,7 @@ shopfloorPartIssueRegisterRouter.post(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error updating status", error, {
@@ -55,7 +55,7 @@ shopfloorPartIssueRegisterRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Insert a new shopfloor part issue register entry
@@ -86,7 +86,7 @@ shopfloorPartIssueRegisterRouter.post(
           QtyUsed,
           Ncid,
         },
-      }
+      },
     );
 
     try {
@@ -122,7 +122,7 @@ shopfloorPartIssueRegisterRouter.post(
                 QtyUsed,
                 Ncid,
               },
-            }
+            },
           );
           return res
             .status(500)
@@ -134,7 +134,7 @@ shopfloorPartIssueRegisterRouter.post(
           {
             endpoint: "/insertShopfloorPartIssueRegister",
             insertedId: data?.insertId,
-          }
+          },
         );
 
         res.send(data);
@@ -154,11 +154,11 @@ shopfloorPartIssueRegisterRouter.post(
             QtyUsed,
             Ncid,
           },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = shopfloorPartIssueRegisterRouter;

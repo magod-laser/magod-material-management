@@ -24,7 +24,7 @@ function Login() {
           const username = userData.UserName;
           if (!role || !username) {
             console.error(
-              "Role, username, or access token is missing in local storage"
+              "Role, username, or access token is missing in local storage",
             );
             return;
           }

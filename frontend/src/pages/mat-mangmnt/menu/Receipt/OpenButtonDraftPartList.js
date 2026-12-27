@@ -5,7 +5,11 @@ import BootstrapTable from "react-bootstrap-table-next";
 import CreateYesNoModal from "../../components/CreateYesNoModal";
 import DeleteSerialYesNoModal from "../../components/DeleteSerialYesNoModal";
 import DeleteRVModal from "../../components/DeleteRVModal";
-import { formatDate } from "../../../../utils";
+import {
+  formatDate,
+  preventNumScroll,
+  preventArrowIncrement,
+} from "../../../../utils";
 import { useLocation } from "react-router-dom";
 import { Typeahead } from "react-bootstrap-typeahead";
 
@@ -14,6 +18,8 @@ const { endpoints } = require("../../../api/constants");
 
 function OpenButtonDraftPartList() {
   const location = useLocation();
+
+  const formType = location.state?.type;
 
   const userData = JSON.parse(localStorage.getItem("userData") || "{}");
 
@@ -53,7 +59,6 @@ function OpenButtonDraftPartList() {
 
   const [calcWeightVal, setCalcWeightVal] = useState(0);
 
-  let [custdata, setCustdata] = useState([]);
   let [mtrlDetails, setMtrlDetails] = useState([]);
   const [saveUpdateCount, setSaveUpdateCount] = useState(0);
   const [selectedPart, setSelectedPart] = useState([]);
@@ -118,7 +123,7 @@ function OpenButtonDraftPartList() {
       //fetch part names from bomlist
       getRequest(endpoints.getCustBomList, (data3) => {
         const foundPart = data3.filter(
-          (obj) => obj.Cust_code == data.Cust_Code
+          (obj) => obj.Cust_code == data.Cust_Code,
         );
         setMtrlDetails(foundPart);
       });
@@ -191,8 +196,8 @@ function OpenButtonDraftPartList() {
             prevPartArray.map((item) =>
               item.id === partUniqueId
                 ? { ...item, custBomId: data[0].Id }
-                : item
-            )
+                : item,
+            ),
           );
 
           postRequest(
@@ -207,7 +212,7 @@ function OpenButtonDraftPartList() {
               } else {
                 toast.error("Record Not Updated");
               }
-            }
+            },
           );
         }
       });
@@ -220,7 +225,7 @@ function OpenButtonDraftPartList() {
             ...p,
             partId: selected.length > 0 ? selected[0].PartId : "",
           }
-        : p
+        : p,
     );
 
     setPartArray(newArray);
@@ -394,7 +399,7 @@ function OpenButtonDraftPartList() {
           (data) => {
             if (data.affectedRows !== 0) {
             }
-          }
+          },
         );
       }
     });
@@ -446,7 +451,7 @@ function OpenButtonDraftPartList() {
         } else {
           toast.error("Record Not Updated");
         }
-      }
+      },
     );
   };
 
@@ -458,7 +463,7 @@ function OpenButtonDraftPartList() {
       toast.error("Please Enter Customer Document Material Reference");
     } else if (formHeader.weight === "") {
       toast.error(
-        "Enter the Customer Material Weight as per Customer Document"
+        "Enter the Customer Material Weight as per Customer Document",
       );
     } else if (
       parseFloat(inputPart.qtyAccepted) > parseFloat(inputPart.qtyReceived)
@@ -520,7 +525,7 @@ function OpenButtonDraftPartList() {
         formHeader.weight === undefined)
     ) {
       toast.error(
-        "Enter the Customer Material Weight as per Customer Document"
+        "Enter the Customer Material Weight as per Customer Document",
       );
     } else {
       let flag1 = 0;
@@ -602,7 +607,7 @@ function OpenButtonDraftPartList() {
           });
           window.location.reload();
         }
-      }
+      },
     );
   };
   const handleYes = () => {
@@ -708,12 +713,16 @@ function OpenButtonDraftPartList() {
             <input
               className="input-disabled mt-1"
               type="number"
-              onKeyDown={blockInvalidChar}
+              onKeyDown={(e) => {
+                blockInvalidChar(e);
+                preventArrowIncrement(e);
+              }}
               min="0"
               name="weight"
               value={formHeader.weight}
               onChange={InputHeaderEvent}
               disabled={boolVal4}
+              onWheel={preventNumScroll}
             />
           </div>
         </div>
@@ -804,7 +813,15 @@ function OpenButtonDraftPartList() {
               className="button-style "
               id="btnclose"
               type="submit"
-              onClick={() => nav("/MaterialManagement")}
+              onClick={() => {
+                if (formType === "jobworkParts") {
+                  nav(
+                    "/MaterialManagement/Receipt/CustomerJobWork/Parts/DraftRVList",
+                  );
+                } else if (formType === "purchaseParts") {
+                  nav("/MaterialManagement/Receipt/Purchase/Parts/DraftRVList");
+                }
+              }}
             >
               Close
             </button>
@@ -880,15 +897,15 @@ function OpenButtonDraftPartList() {
                   className="input-disabled mt-1"
                   type="number"
                   name="unitWeight"
-                  value={
-                    inputPart.unitWeight === "0" || inputPart.unitWeight === 0
-                      ? ""
-                      : inputPart.unitWeight
-                  }
+                  value={inputPart.unitWeight}
                   onChange={changePartHandle}
-                  onKeyDown={blockInvalidChar}
+                  onKeyDown={(e) => {
+                    blockInvalidChar(e);
+                    preventArrowIncrement(e);
+                  }}
                   min="0"
                   disabled={boolVal4}
+                  onWheel={preventNumScroll}
                 />
               </div>
             </div>
@@ -908,8 +925,12 @@ function OpenButtonDraftPartList() {
                       : inputPart.qtyReceived
                   }
                   onChange={changePartHandle}
-                  onKeyDown={blockInvalidQtyChar}
+                  onKeyDown={(e) => {
+                    blockInvalidQtyChar(e);
+                    preventArrowIncrement(e);
+                  }}
                   disabled={boolVal4}
+                  onWheel={preventNumScroll}
                 />
               </div>
               <div className="col-md-8 "></div>
@@ -929,9 +950,13 @@ function OpenButtonDraftPartList() {
                       : inputPart.qtyAccepted
                   }
                   onChange={changePartHandle}
-                  onKeyDown={blockInvalidQtyChar}
+                  onKeyDown={(e) => {
+                    blockInvalidQtyChar(e);
+                    preventArrowIncrement(e);
+                  }}
                   min="0"
                   disabled={boolVal4}
+                  onWheel={preventNumScroll}
                 />
               </div>
             </div>

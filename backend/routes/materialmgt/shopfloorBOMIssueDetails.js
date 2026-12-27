@@ -58,7 +58,7 @@ shopfloorBOMIssueDetailsRouter.post(
                 QtyReturned,
                 QtyUsed,
               },
-            }
+            },
           );
           return res
             .status(500)
@@ -70,7 +70,7 @@ shopfloorBOMIssueDetailsRouter.post(
           {
             endpoint: "/insertShopfloorBOMIssueDetails",
             insertedId: data?.insertId,
-          }
+          },
         );
 
         res.send(data);
@@ -89,11 +89,11 @@ shopfloorBOMIssueDetailsRouter.post(
             QtyReturned,
             QtyUsed,
           },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update quantity returned in shopfloor BOM issue details
@@ -108,7 +108,7 @@ shopfloorBOMIssueDetailsRouter.post(
         endpoint: "/updateQtyReturnedShopfloorBOMIssueDetails",
         method: req.method,
         Id,
-      }
+      },
     );
 
     try {
@@ -123,7 +123,7 @@ shopfloorBOMIssueDetailsRouter.post(
               {
                 endpoint: "/updateQtyReturnedShopfloorBOMIssueDetails",
                 Id,
-              }
+              },
             );
             return res
               .status(500)
@@ -136,7 +136,7 @@ shopfloorBOMIssueDetailsRouter.post(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error updating quantity returned", error, {
@@ -145,7 +145,7 @@ shopfloorBOMIssueDetailsRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 module.exports = shopfloorBOMIssueDetailsRouter;

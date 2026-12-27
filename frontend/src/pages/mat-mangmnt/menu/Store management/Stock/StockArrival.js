@@ -172,7 +172,7 @@ function StockArrival() {
           paraData1,
           (data) => {
             flag1 = 1;
-          }
+          },
         );
       }
       await delay(300);

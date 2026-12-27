@@ -44,7 +44,7 @@ shopFloorIssueRouter.get("/getPartIssueVoucherList", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -53,7 +53,7 @@ shopFloorIssueRouter.get("/getPartIssueVoucherList", async (req, res, next) => {
       {
         endpoint: "/getPartIssueVoucherList",
         Status: status,
-      }
+      },
     );
     next(error);
   }
@@ -88,7 +88,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getProductionMaterialIssueParts",
                 IssueID: id,
-              }
+              },
             );
             return res
               .status(500)
@@ -101,11 +101,11 @@ shopFloorIssueRouter.get(
               endpoint: "/getProductionMaterialIssueParts",
               IssueID: id,
               records: data.length,
-            }
+            },
           );
 
           data && data.length !== 0 ? res.send(data[0]) : res.send([]);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -114,11 +114,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getProductionMaterialIssueParts",
           IssueID: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch production material issue parts table by IV_ID
@@ -153,7 +153,7 @@ shopFloorIssueRouter.get(
                 endpoint: "/getProductionMaterialIssuePartsTable",
                 IV_ID: id,
                 CustCode: custCode,
-              }
+              },
             );
             return res
               .status(500)
@@ -167,11 +167,11 @@ shopFloorIssueRouter.get(
               IV_ID: id,
               CustCode: custCode,
               records: data.length,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -181,11 +181,11 @@ shopFloorIssueRouter.get(
           endpoint: "/getProductionMaterialIssuePartsTable",
           IV_ID: id,
           CustCode: custCode,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch material issue voucher list by status
@@ -220,7 +220,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getMaterialIssueVoucherList",
                 Status: status,
-              }
+              },
             );
             return res
               .status(500)
@@ -234,7 +234,7 @@ shopFloorIssueRouter.get(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -243,11 +243,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getMaterialIssueVoucherList",
           Status: status,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch shop material issue voucher by IssueID
@@ -280,7 +280,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getShopMaterialIssueVoucher",
                 IssueID: id,
-              }
+              },
             );
             return res
               .status(500)
@@ -294,7 +294,7 @@ shopFloorIssueRouter.get(
           });
 
           data && data.length !== 0 ? res.send(data[0]) : res.send([]);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -303,11 +303,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getShopMaterialIssueVoucher",
           IssueID: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch shop material issue voucher table by IssueID
@@ -337,7 +337,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getShopMaterialIssueVoucherTable",
                 IssueID: id,
-              }
+              },
             );
             return res
               .status(500)
@@ -350,11 +350,11 @@ shopFloorIssueRouter.get(
               endpoint: "/getShopMaterialIssueVoucherTable",
               IssueID: id,
               records: data.length,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -363,11 +363,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getShopMaterialIssueVoucherTable",
           IssueID: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch Shop Floor Service Part Table
@@ -410,7 +410,7 @@ shopFloorIssueRouter.get(
               endpoint: "/getShopFloorServicePartTable",
               type,
               hasbom,
-            }
+            },
           );
           return res
             .status(500)
@@ -434,11 +434,11 @@ shopFloorIssueRouter.get(
           endpoint: "/getShopFloorServicePartTable",
           type,
           hasbom,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch shop floor service tree view machine data
@@ -494,7 +494,7 @@ shopFloorIssueRouter.get(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Fetch shop floor service process details by Type, HasBOM, and Machine
@@ -535,7 +535,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getShopFloorServiceTreeViewProcess",
                 query: { type, hasbom, machine, tree },
-              }
+              },
             );
             return res
               .status(500)
@@ -575,7 +575,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getShopFloorServiceTreeViewProcess",
                 query: { type, hasbom, machine, tree },
-              }
+              },
             );
             return res
               .status(500)
@@ -598,11 +598,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getShopFloorServiceTreeViewProcess",
           query: { type, hasbom, machine, tree },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch shop floor service material codes by Type, HasBOM, Machine, and Process
@@ -644,7 +644,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getShopFloorServiceTreeViewMtrlCode",
                 query: { type, hasbom, machine, process, tree },
-              }
+              },
             );
             return res
               .status(500)
@@ -685,7 +685,7 @@ shopFloorIssueRouter.get(
               {
                 endpoint: "/getShopFloorServiceTreeViewMtrlCode",
                 query: { type, hasbom, machine, process, tree },
-              }
+              },
             );
             return res
               .status(500)
@@ -708,11 +708,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getShopFloorServiceTreeViewMtrlCode",
           query: { type, hasbom, machine, process, tree },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch shop floor service details for a clicked material code
@@ -755,7 +755,7 @@ shopFloorIssueRouter.get(
             {
               endpoint: "/getShopFloorServiceTreeViewMtrlCodeClick",
               query: { type, hasbom, machine, process, material },
-            }
+            },
           );
           return res
             .status(500)
@@ -777,11 +777,11 @@ shopFloorIssueRouter.get(
         {
           endpoint: "/getShopFloorServiceTreeViewMtrlCodeClick",
           query: { type, hasbom, machine, process, material },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = shopFloorIssueRouter;

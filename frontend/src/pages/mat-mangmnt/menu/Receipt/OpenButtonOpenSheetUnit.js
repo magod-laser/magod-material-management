@@ -14,6 +14,8 @@ function OpenButtonOpenSheetUnit() {
   const location = useLocation();
   const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
+  const formType = location.state?.type;
+
   const [boolVal, setBoolVal] = useState(true);
   const [boolVal2, setBoolVal2] = useState(false);
   const [boolVal3, setBoolVal3] = useState(false);
@@ -258,7 +260,7 @@ function OpenButtonOpenSheetUnit() {
           data,
           parseFloat(inputPart.dynamicPara1),
           parseFloat(inputPart.dynamicPara2),
-          parseFloat(inputPart.dynamicPara3)
+          parseFloat(inputPart.dynamicPara3),
         );
 
         const finalWeight = Math.round(weight * 0.000001 * 100) / 100;
@@ -307,7 +309,7 @@ function OpenButtonOpenSheetUnit() {
         postRequest(
           endpoints.updateMtrlReceiptDetailsUpdated,
           updateObj,
-          async (data) => {}
+          async (data) => {},
         );
 
         for (let i = 0; i < mtrlArray.length; i++) {
@@ -368,7 +370,7 @@ function OpenButtonOpenSheetUnit() {
           // Update MtrlReceiptDetailsUpdated
           await postRequest(
             endpoints.updateMtrlReceiptDetailsUpdated,
-            updateObj
+            updateObj,
           );
 
           // Update Stock Register
@@ -401,7 +403,7 @@ function OpenButtonOpenSheetUnit() {
 
       const response = await postRequest(
         endpoints.updateAfterRemoveStock,
-        requestData
+        requestData,
       );
     } catch (error) {
       console.error("Error updating Stock Register:", error);
@@ -748,7 +750,21 @@ function OpenButtonOpenSheetUnit() {
               className="button-style "
               id="btnclose"
               type="submit"
-              onClick={() => nav("/MaterialManagement")}
+              onClick={() => {
+                if (formType === "jobworkUnitsOpenRV") {
+                  nav(
+                    "/MaterialManagement/Receipt/CustomerJobWork/Units/OpenRVList",
+                  );
+                } else if (formType === "jobworksheetsOpenRV") {
+                  nav(
+                    "/MaterialManagement/Receipt/CustomerJobWork/SheetsAndOthers/OpenRVList",
+                  );
+                } else if (formType === "purchaseUnitsOpenRV") {
+                  nav("/MaterialManagement/Receipt/Purchase/Units/OpenRVList");
+                } else if (formType === "purchaseOthersOpenRV") {
+                  nav("/MaterialManagement/Receipt/Purchase/Others/OpenRVList");
+                }
+              }}
             >
               Close
             </button>
@@ -1074,7 +1090,7 @@ function OpenButtonOpenSheetUnit() {
                           disabled={boolVal}
                           value={
                             (inputPart.accepted = Math.floor(
-                              inputPart.accepted
+                              inputPart.accepted,
                             ))
                           }
                         />

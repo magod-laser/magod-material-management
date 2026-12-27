@@ -76,7 +76,7 @@ materialIssueRegisterRouter.post("/insert", async (req, res, next) => {
           IV_No,
           Cust_code,
           insertedId: data.insertId,
-        }
+        },
       );
 
       res.send(data);
@@ -89,7 +89,7 @@ materialIssueRegisterRouter.post("/insert", async (req, res, next) => {
         endpoint: "/insert",
         IV_No,
         Cust_code,
-      }
+      },
     );
     next(error);
   }
@@ -185,7 +185,7 @@ materialIssueRegisterRouter.post("/updateDCWeight", async (req, res, next) => {
                   errorLogger.error(
                     "Error updating mtrl_part_issue_details",
                     err,
-                    { Id: element.Id }
+                    { Id: element.Id },
                   );
                 }
               });
@@ -208,11 +208,11 @@ materialIssueRegisterRouter.post("/updateDCWeight", async (req, res, next) => {
               endpoint: "/updateDCWeight",
               Iv_Id: formHeader.Iv_Id,
               type,
-            }
+            },
           );
           next(innerError);
         }
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in /updateDCWeight", error, {
@@ -248,7 +248,7 @@ materialIssueRegisterRouter.post(
               {
                 endpoint: "/updateStatusCancel",
                 Iv_Id,
-              }
+              },
             );
             return res
               .status(500)
@@ -261,7 +261,7 @@ materialIssueRegisterRouter.post(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -270,11 +270,11 @@ materialIssueRegisterRouter.post(
         {
           endpoint: "/updateStatusCancel",
           Iv_Id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update material issue register status, DC number and DC ID
@@ -307,7 +307,7 @@ materialIssueRegisterRouter.post(
                 Iv_Id,
                 PkngDcNo,
                 Dc_ID,
-              }
+              },
             );
             return res
               .status(500)
@@ -321,11 +321,11 @@ materialIssueRegisterRouter.post(
               Iv_Id,
               PkngDcNo,
               Dc_ID,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -336,11 +336,11 @@ materialIssueRegisterRouter.post(
           Iv_Id,
           PkngDcNo,
           Dc_ID,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch material issue register record by Iv_Id
@@ -373,7 +373,7 @@ materialIssueRegisterRouter.get(
             {
               endpoint: "/getMaterialIssueRegisterRouterByIVID",
               Iv_Id: id,
-            }
+            },
           );
           return res
             .status(500)
@@ -392,11 +392,11 @@ materialIssueRegisterRouter.get(
       errorLogger.error(
         "Unexpected error in /getMaterialIssueRegisterRouterByIVID",
         error,
-        { endpoint: "/getMaterialIssueRegisterRouterByIVID", Iv_Id: id }
+        { endpoint: "/getMaterialIssueRegisterRouterByIVID", Iv_Id: id },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch material issue register return listings by type
@@ -478,7 +478,7 @@ materialIssueRegisterRouter.get(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Cancel a material issue voucher (IV) and reset Issue flag in stock
@@ -504,7 +504,7 @@ materialIssueRegisterRouter.post("/postCancleIV", async (req, res, next) => {
         errorLogger.error(
           "Error updating material_issue_register to Cancelled",
           err,
-          { Iv_Id }
+          { Iv_Id },
         );
         return res
           .status(500)
@@ -554,7 +554,7 @@ materialIssueRegisterRouter.post("/postCancleIV", async (req, res, next) => {
               errorLogger.error(
                 "Error resetting Issue flag in mtrlstocklist",
                 err,
-                { IV_No }
+                { IV_No },
               );
               return res
                 .status(500)
@@ -567,7 +567,7 @@ materialIssueRegisterRouter.post("/postCancleIV", async (req, res, next) => {
                 Iv_Id,
                 IV_No,
                 updatedRows: data3.affectedRows,
-              }
+              },
             );
 
             res.send({
@@ -581,7 +581,7 @@ materialIssueRegisterRouter.post("/postCancleIV", async (req, res, next) => {
         errorLogger.error(
           "Unexpected error in postCancleIV step 2/3",
           innerError,
-          { Iv_Id }
+          { Iv_Id },
         );
         next(innerError);
       }

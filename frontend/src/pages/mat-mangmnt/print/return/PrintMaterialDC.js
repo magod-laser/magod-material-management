@@ -38,7 +38,7 @@ function PrintMaterialDC(props) {
           dcRegister={props.dcRegister}
           totalQTYVar={totalQTYVar}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
