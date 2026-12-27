@@ -2,8 +2,6 @@ import Table from "react-bootstrap/Table";
 import { FaArrowUp } from "react-icons/fa";
 
 export default function SecondTable(props) {
-  
-
   const sortedData = () => {
     let dataCopy = [...props.secondTableData];
 
@@ -13,7 +11,6 @@ export default function SecondTable(props) {
           !parseFloat(a[props.sortConfigSecond.key]) ||
           !parseFloat(b[props.sortConfigSecond.key])
         ) {
-         
           if (a[props.sortConfigSecond.key] < b[props.sortConfigSecond.key]) {
             return props.sortConfigSecond.direction === "asc" ? -1 : 1;
           }
@@ -22,7 +19,6 @@ export default function SecondTable(props) {
           }
           return 0;
         } else {
-          
           if (
             parseFloat(a[props.sortConfigSecond.key]) <
             parseFloat(b[props.sortConfigSecond.key])
@@ -149,7 +145,7 @@ export default function SecondTable(props) {
                     el.CustDocuNo === val.CustDocuNo &&
                     el.Id === val.Id &&
                     el.PartId === val.PartId &&
-                    el.RVId === val.RVId
+                    el.RVId === val.RVId,
                 )
                   ? "rowSelectedClass"
                   : ""

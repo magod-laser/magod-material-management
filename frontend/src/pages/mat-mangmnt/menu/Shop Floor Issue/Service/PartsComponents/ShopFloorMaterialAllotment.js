@@ -217,15 +217,22 @@ function ShopFloorMaterialAllotment(props) {
               "/MaterialManagement/ShopFloorIssue/Service/Parts/ShopFloorAllotmentForm",
 
               {
-                state: { ncid, custCode },
-              }
+                state: { ncid, custCode, formType: props.formtype },
+              },
             );
-      } else if (props.formtype == "Units" || props.formtype == "Others") {
+      } else if (props.formtype == "Units") {
         nav(
           "/MaterialManagement/ShopFloorIssue/Service/Units/MaterialAllotmentForm",
           {
-            state: { ncid, custCode },
-          }
+            state: { ncid, custCode, formType: props.formtype },
+          },
+        );
+      } else if (props.formtype == "Others") {
+        nav(
+          "/MaterialManagement/ShopFloorIssue/ProfileCutting/MaterialAllotmentForm",
+          {
+            state: { ncid, custCode, formType: props.formtype },
+          },
         );
       }
     }
@@ -308,7 +315,7 @@ function ShopFloorMaterialAllotment(props) {
                                   treeViewclickMaterial(
                                     machine,
                                     pro.MProcess,
-                                    mat.Mtrl_Code
+                                    mat.Mtrl_Code,
                                   )
                                 }
                               ></TreeView>

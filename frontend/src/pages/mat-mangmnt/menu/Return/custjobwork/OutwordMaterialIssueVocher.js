@@ -11,6 +11,7 @@ import PrintMaterialDC from "../../../print/return/PrintMaterialDC";
 import axios from "axios";
 import { pdf } from "@react-pdf/renderer";
 import PrintMaterialDCTable from "../../../print/return/PrintMaterialDCTable";
+import { preventNumScroll, preventArrowIncrement } from "../../../../../utils";
 
 const { getRequest, postRequest } = require("../../../../api/apiinstance");
 const { endpoints } = require("../../../../api/constants");
@@ -54,6 +55,8 @@ function OutwordMaterialIssueVocher(props) {
     RV_Remarks: "",
   });
 
+  const formType = location.state?.type;
+
   const userData = JSON.parse(localStorage.getItem("userData") || "{}");
 
   const [formData, setFormData] = useState({ unitName: userData.UnitName });
@@ -81,7 +84,7 @@ function OutwordMaterialIssueVocher(props) {
         PkngDCDate: data.PkngDCDate,
         TotalWeight: parseFloat(data.TotalWeight).toFixed(3),
         TotalCalculatedWeight: parseFloat(data.TotalCalculatedWeight).toFixed(
-          3
+          3,
         ),
         Dc_ID: data.Dc_ID,
         IVStatus: data.IVStatus,
@@ -125,7 +128,7 @@ function OutwordMaterialIssueVocher(props) {
         } else {
           toast.error("Record Not Updated");
         }
-      }
+      },
     );
   };
 
@@ -136,7 +139,7 @@ function OutwordMaterialIssueVocher(props) {
       if (res.affectedRows !== 0) {
         InputHeaderEvent("IVStatus", "Cancelled");
         toast.success(
-          "Return Voucher Cancelled Successfully and Stock added to Material Stock"
+          "Return Voucher Cancelled Successfully and Stock added to Material Stock",
         );
       } else {
         toast.error("Backend error, Record Not Updated");
@@ -168,7 +171,7 @@ function OutwordMaterialIssueVocher(props) {
       },
       (res) => {
         setRunningNoData(res.runningNoData);
-      }
+      },
     );
   };
 
@@ -242,7 +245,7 @@ function OutwordMaterialIssueVocher(props) {
           dcRegister={dcRegister}
           totalQTYVar={totalQTYVar}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
@@ -291,7 +294,7 @@ function OutwordMaterialIssueVocher(props) {
     const newTotalWeight = newArray.reduce(
       (sum, element) =>
         sum + (element.TotalWeight ? parseFloat(element.TotalWeight) : 0),
-      0
+      0,
     );
     setFormHeader({
       ...formHeader,
@@ -469,7 +472,11 @@ function OutwordMaterialIssueVocher(props) {
                   style={{ fontSize: "12px" }}
                   name="TotalWeight"
                   value={formHeader.TotalWeight}
-                  onKeyDown={numbValidations}
+                  onWheel={preventNumScroll}
+                  onKeyDown={(e) => {
+                    numbValidations(e);
+                    preventArrowIncrement(e);
+                  }}
                   onChange={(e) => {
                     if (
                       e.target.value === "" ||
@@ -477,7 +484,7 @@ function OutwordMaterialIssueVocher(props) {
                     ) {
                       e.target.value = e.target.value.replace(
                         /(\.\d{3})\d+/,
-                        "$1"
+                        "$1",
                       );
 
                       if (parseInt(e.target.value) < 0) {
@@ -487,7 +494,7 @@ function OutwordMaterialIssueVocher(props) {
 
                       InputHeaderEvent(
                         e.target.name,
-                        parseFloat(e.target.value)
+                        parseFloat(e.target.value),
                       );
                     } else {
                       toast.warning("Actual Weight can't be greater then 10Cr");
@@ -606,7 +613,13 @@ function OutwordMaterialIssueVocher(props) {
             className="button-style me-3"
             id="btnclose"
             type="submit"
-            onClick={() => nav("/MaterialManagement")}
+            onClick={() => {
+              if (formType) {
+                nav("/MaterialManagement/Return/CustomerJobWork/SalesIVList");
+              } else {
+                nav("/MaterialManagement");
+              }
+            }}
           >
             Close
           </button>
@@ -711,7 +724,11 @@ function OutwordMaterialIssueVocher(props) {
                       <input
                         type="number"
                         value={val.TotalWeight || ""}
-                        onKeyDown={numbValidations}
+                        onWheel={preventNumScroll}
+                        onKeyDown={(e) => {
+                          numbValidations(e);
+                          preventArrowIncrement(e);
+                        }}
                         onChange={(e) => {
                           if (
                             e.target.value === "" ||
@@ -719,7 +736,7 @@ function OutwordMaterialIssueVocher(props) {
                           ) {
                             e.target.value = e.target.value.replace(
                               /(\.\d{3})\d+/,
-                              "$1"
+                              "$1",
                             );
 
                             if (parseInt(e.target.value) < 0) {
@@ -730,11 +747,11 @@ function OutwordMaterialIssueVocher(props) {
                             updateChange(
                               val.Srl,
                               e.target.value || "",
-                              "TotalWeight"
+                              "TotalWeight",
                             );
                           } else {
                             toast.warning(
-                              "Total Weight can't be greater then 10Cr"
+                              "Total Weight can't be greater then 10Cr",
                             );
                             e.preventDefault();
                           }

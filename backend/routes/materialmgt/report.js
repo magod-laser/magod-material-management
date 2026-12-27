@@ -51,7 +51,7 @@ reportRouter.get("/getDailyReportMaterialReceipt1", async (req, res, next) => {
             {
               endpoint: "/getDailyReportMaterialReceipt1",
               date,
-            }
+            },
           );
           return res
             .status(500)
@@ -65,7 +65,7 @@ reportRouter.get("/getDailyReportMaterialReceipt1", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -74,13 +74,13 @@ reportRouter.get("/getDailyReportMaterialReceipt1", async (req, res, next) => {
       {
         endpoint: "/getDailyReportMaterialReceipt1",
         date,
-      }
+      },
     );
     next(error);
   }
 });
 
-// Fetch daily material receipt report (Sheets, Units, Parts)
+// Fetch daily material receipt report (Sheets + Parts)
 reportRouter.get("/getDailyReportMaterialReceipt2", async (req, res, next) => {
   const { date } = req.query;
 
@@ -94,30 +94,60 @@ reportRouter.get("/getDailyReportMaterialReceipt2", async (req, res, next) => {
     const query = `
       SELECT B.*
       FROM
-        (SELECT 
-            A.*, s.Shape, m.Mtrl_Rv_id, m.mtrl_code, m.material, m.qty, m.totalWeight, m.totalweightcalculated
-         FROM
-            (SELECT m.Type, m.RV_No, m.RV_Date, m.Cust_Code, m.Customer, m.CustDocuNo, m.RvID
+        (
+         
+          SELECT 
+              A.*, 
+              s.Shape, 
+              m.Mtrl_Rv_id, 
+              m.mtrl_code, 
+              m.material, 
+              m.qty, 
+              m.totalWeight, 
+              m.totalweightcalculated
+          FROM
+            (SELECT 
+                m.Type, 
+                m.RV_No, 
+                m.RV_Date, 
+                m.Cust_Code, 
+                m.Customer, 
+                m.CustDocuNo, 
+                m.RvID
              FROM magodmis.material_receipt_register m
              WHERE m.RV_Date = ? AND (m.Type = 'Sheets' OR m.Type = 'Units')
             ) AS A
-         LEFT JOIN magodmis.mtrlreceiptdetails m ON A.RvID = m.RvID
-         LEFT JOIN magodmis.shapes s ON s.shapeid = m.shapeid
+          LEFT JOIN magodmis.mtrlreceiptdetails m ON A.RvID = m.RvID
+          LEFT JOIN magodmis.shapes s ON s.shapeid = m.shapeid
 
-         UNION
+          UNION
 
-         SELECT 
-            A.*, 'Parts' AS Shape, m.Id AS Mtrl_Rv_id, m.PartId AS mtrl_code, c.material AS material,
-            m.qtyreceived AS qty, m.qtyreceived * m.unitwt AS totalWeight, m.qtyreceived * m.unitwt AS totalweightcalculated
-         FROM
-            (SELECT m.Type, m.RV_No, m.RV_Date, m.Cust_Code, m.Customer, m.CustDocuNo, m.RvID
+         
+          SELECT 
+              A.*, 
+              'Parts' AS Shape, 
+              m.Id AS Mtrl_Rv_id, 
+              m.PartId AS mtrl_code, 
+              c.material AS material,
+              m.qtyreceived AS qty, 
+              m.qtyreceived * m.unitwt AS totalWeight, 
+              m.qtyreceived * m.unitwt AS totalweightcalculated
+          FROM
+            (SELECT 
+                m.Type, 
+                m.RV_No, 
+                m.RV_Date, 
+                m.Cust_Code, 
+                m.Customer, 
+                m.CustDocuNo, 
+                m.RvID
              FROM magodmis.material_receipt_register m
              WHERE m.RV_Date = ? AND m.Type = 'Parts'
             ) AS A
-         LEFT JOIN magodmis.mtrl_part_receipt_details m ON A.RvID = m.RvID
-         LEFT JOIN magodmis.cust_bomlist c ON c.id = m.CustBOM_Id
+          LEFT JOIN magodmis.mtrl_part_receipt_details m ON A.RvID = m.RvID
+          LEFT JOIN magodmis.cust_bomlist c ON c.id = m.CustBOM_Id
         ) AS B
-      ORDER BY B.RV_No
+      ORDER BY B.RV_No;
     `;
 
     misQueryMod(query, [date, date], (err, data) => {
@@ -128,7 +158,7 @@ reportRouter.get("/getDailyReportMaterialReceipt2", async (req, res, next) => {
           {
             endpoint: "/getDailyReportMaterialReceipt2",
             date,
-          }
+          },
         );
         return res
           .status(500)
@@ -150,7 +180,7 @@ reportRouter.get("/getDailyReportMaterialReceipt2", async (req, res, next) => {
       {
         endpoint: "/getDailyReportMaterialReceipt2",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -187,7 +217,7 @@ reportRouter.get("/getDailyReportMaterialDispatch", async (req, res, next) => {
           {
             endpoint: "/getDailyReportMaterialDispatch",
             date,
-          }
+          },
         );
         return res
           .status(500)
@@ -209,7 +239,7 @@ reportRouter.get("/getDailyReportMaterialDispatch", async (req, res, next) => {
       {
         endpoint: "/getDailyReportMaterialDispatch",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -252,7 +282,7 @@ reportRouter.post("/updateSrlWghtMaterialDispatch", async (req, res, next) => {
               SummarySrl: element.SummarySrl,
             });
           }
-        }
+        },
       );
     }
 
@@ -264,7 +294,7 @@ reportRouter.post("/updateSrlWghtMaterialDispatch", async (req, res, next) => {
     errorLogger.error(
       "Unexpected error updating serial weight in material dispatch",
       error,
-      { endpoint: "/updateSrlWghtMaterialDispatch" }
+      { endpoint: "/updateSrlWghtMaterialDispatch" },
     );
     next(error);
   }
@@ -325,7 +355,7 @@ reportRouter.get("/getDailyReportMaterialSales", async (req, res, next) => {
       {
         endpoint: "/getDailyReportMaterialSales",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -370,7 +400,7 @@ reportRouter.get("/getDailyReportMaterialPurchase", async (req, res, next) => {
           {
             endpoint: "/getDailyReportMaterialPurchase",
             date,
-          }
+          },
         );
         return res
           .status(500)
@@ -392,7 +422,7 @@ reportRouter.get("/getDailyReportMaterialPurchase", async (req, res, next) => {
       {
         endpoint: "/getDailyReportMaterialPurchase",
         date,
-      }
+      },
     );
     next(error);
   }
@@ -439,7 +469,7 @@ reportRouter.get(
               endpoint: "/getMonthlyReportMaterialPurchaseDetails",
               month,
               year,
-            }
+            },
           );
           return res
             .status(500)
@@ -453,7 +483,7 @@ reportRouter.get(
             month,
             year,
             records: data.length,
-          }
+          },
         );
 
         res.send(data);
@@ -466,11 +496,11 @@ reportRouter.get(
           endpoint: "/getMonthlyReportMaterialPurchaseDetails",
           month,
           year,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch monthly material sales summary
@@ -509,7 +539,7 @@ reportRouter.get(
               endpoint: "/getMonthlyReportMaterialSalesSummary",
               month,
               year,
-            }
+            },
           );
           return res
             .status(500)
@@ -533,11 +563,11 @@ reportRouter.get(
           endpoint: "/getMonthlyReportMaterialSalesSummary",
           month,
           year,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch monthly material purchase summary
@@ -583,7 +613,7 @@ reportRouter.get(
               endpoint: "/getMonthlyReportMaterialPurchaseSummary",
               month,
               year,
-            }
+            },
           );
           return res
             .status(500)
@@ -597,7 +627,7 @@ reportRouter.get(
             month,
             year,
             records: data.length,
-          }
+          },
         );
 
         res.send(data);
@@ -610,11 +640,11 @@ reportRouter.get(
           endpoint: "/getMonthlyReportMaterialPurchaseSummary",
           month,
           year,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch monthly report of material sales details
@@ -664,7 +694,7 @@ reportRouter.get(
               endpoint: "/getMonthlyReportMaterialSalesDetails",
               month,
               year,
-            }
+            },
           );
           return res
             .status(500)
@@ -688,11 +718,11 @@ reportRouter.get(
           endpoint: "/getMonthlyReportMaterialSalesDetails",
           month,
           year,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch monthly material handling summary (Receipts & Dispatch)
@@ -756,7 +786,7 @@ reportRouter.get(
               endpoint: "/getMonthlyReportMaterialHandlingSummary",
               month,
               year,
-            }
+            },
           );
           return res
             .status(500)
@@ -770,7 +800,7 @@ reportRouter.get(
             month,
             year,
             records: data.length,
-          }
+          },
         );
 
         res.send(data);
@@ -783,11 +813,11 @@ reportRouter.get(
           endpoint: "/getMonthlyReportMaterialHandlingSummary",
           month,
           year,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 //Part List
@@ -833,7 +863,7 @@ reportRouter.get("/getPartListInStockAndProcess", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching part list", error, {
@@ -884,7 +914,7 @@ reportRouter.get("/getPartListReceiptAndUsageFirst", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -893,7 +923,7 @@ reportRouter.get("/getPartListReceiptAndUsageFirst", async (req, res, next) => {
       {
         endpoint: "/getPartListReceiptAndUsageFirst",
         code,
-      }
+      },
     );
     next(error);
   }
@@ -928,7 +958,7 @@ reportRouter.get(
               {
                 endpoint: "/getPartListReceiptAndUsageSecond",
                 id,
-              }
+              },
             );
             return res
               .status(500)
@@ -941,11 +971,11 @@ reportRouter.get(
               endpoint: "/getPartListReceiptAndUsageSecond",
               id,
               records: data.length,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -954,11 +984,11 @@ reportRouter.get(
         {
           endpoint: "/getPartListReceiptAndUsageSecond",
           id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch aggregated usage info for a given Part Receipt (Third view)
@@ -997,7 +1027,7 @@ reportRouter.get("/getPartListReceiptAndUsageThird", async (req, res, next) => {
             {
               endpoint: "/getPartListReceiptAndUsageThird",
               id,
-            }
+            },
           );
           return res
             .status(500)
@@ -1011,7 +1041,7 @@ reportRouter.get("/getPartListReceiptAndUsageThird", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -1020,7 +1050,7 @@ reportRouter.get("/getPartListReceiptAndUsageThird", async (req, res, next) => {
       {
         endpoint: "/getPartListReceiptAndUsageThird",
         id,
-      }
+      },
     );
     next(error);
   }
@@ -1065,7 +1095,7 @@ reportRouter.get(
                 endpoint: "/getPartListReceiptAndUsageFourth",
                 ncno,
                 partid,
-              }
+              },
             );
             return res
               .status(500)
@@ -1079,11 +1109,11 @@ reportRouter.get(
               ncno,
               partid,
               records: data.length,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -1093,11 +1123,11 @@ reportRouter.get(
           endpoint: "/getPartListReceiptAndUsageFourth",
           ncno,
           partid,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = reportRouter;

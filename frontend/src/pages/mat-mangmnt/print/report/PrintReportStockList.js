@@ -34,7 +34,7 @@ function PrintReportStockList(props) {
           scrapFlag={props.scrapFlag}
           customerDetails={props.customerDetails}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

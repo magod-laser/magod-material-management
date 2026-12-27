@@ -37,7 +37,7 @@ runningNoRouter.get("/getRunningNoBySrlType", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching running number", error, {
@@ -86,7 +86,7 @@ runningNoRouter.post("/updateRunningNoBySrlType", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error updating running number", error, {
@@ -167,7 +167,7 @@ runningNoRouter.get("/getNewRunningNo", async (req, res, next) => {
                 errorLogger.error(
                   "Error fetching prefix and suffix",
                   prefixError,
-                  { endpoint: "/getNewRunningNo", SrlType, UnitName }
+                  { endpoint: "/getNewRunningNo", SrlType, UnitName },
                 );
                 return next(prefixError);
               }
@@ -200,7 +200,7 @@ runningNoRouter.get("/getNewRunningNo", async (req, res, next) => {
                   errorLogger.error(
                     "Error inserting new running number",
                     insertError,
-                    { endpoint: "/getNewRunningNo", SrlType, UnitName }
+                    { endpoint: "/getNewRunningNo", SrlType, UnitName },
                   );
                   return next(insertError);
                 }
@@ -220,7 +220,7 @@ runningNoRouter.get("/getNewRunningNo", async (req, res, next) => {
                       errorLogger.error(
                         "Error fetching new running number",
                         runningNoError,
-                        { endpoint: "/getNewRunningNo", SrlType, UnitName }
+                        { endpoint: "/getNewRunningNo", SrlType, UnitName },
                       );
                       return next(runningNoError);
                     }
@@ -239,10 +239,10 @@ runningNoRouter.get("/getNewRunningNo", async (req, res, next) => {
                       runningNo,
                       runningNoResult,
                     });
-                  }
+                  },
                 );
               });
-            }
+            },
           );
         } else {
           // Fetch existing running number
@@ -260,7 +260,7 @@ runningNoRouter.get("/getNewRunningNo", async (req, res, next) => {
                 errorLogger.error(
                   "Error fetching existing running number",
                   runningNoError,
-                  { endpoint: "/getNewRunningNo", SrlType, UnitName }
+                  { endpoint: "/getNewRunningNo", SrlType, UnitName },
                 );
                 return next(runningNoError);
               }
@@ -279,10 +279,10 @@ runningNoRouter.get("/getNewRunningNo", async (req, res, next) => {
                 runningNo,
                 runningNoResult,
               });
-            }
+            },
           );
         }
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in getNewRunningNo", error, {
@@ -350,7 +350,7 @@ runningNoRouter.post("/updateRunNo", async (req, res, next) => {
 
           res.send(data);
         });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in updateRunNo", error, {
@@ -428,7 +428,7 @@ runningNoRouter.post("/insertRunningNo", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error inserting running number", error, {
@@ -537,7 +537,7 @@ runningNoRouter.post("/getAndInsertRunningNo", async (req, res, next) => {
                       UnitName,
                       SrlType,
                       Period,
-                    }
+                    },
                   );
                   return res
                     .status(500)
@@ -552,11 +552,11 @@ runningNoRouter.post("/getAndInsertRunningNo", async (req, res, next) => {
                 });
 
                 res.send(selectData);
-              }
+              },
             );
-          }
+          },
         );
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in getAndInsertRunningNo", error, {
@@ -644,7 +644,7 @@ runningNoRouter.post("/insertRunNoRow", async (req, res, next) => {
                   unit,
                   srlType,
                   year,
-                }
+                },
               );
               return next(insertError);
             }
@@ -658,7 +658,7 @@ runningNoRouter.post("/insertRunNoRow", async (req, res, next) => {
             });
 
             res.json({ message: "Record inserted successfully." });
-          }
+          },
         );
       } else {
         infoLogger.info("Running number row already exists", {
@@ -795,7 +795,7 @@ runningNoRouter.post("/insertAndGetRunningNo", async (req, res, next) => {
                         endpoint: "/insertAndGetRunningNo",
                         unitName,
                         srlType,
-                      }
+                      },
                     );
                     return res
                       .status(500)
@@ -813,10 +813,10 @@ runningNoRouter.post("/insertAndGetRunningNo", async (req, res, next) => {
                     runningNoData: selectRunningNo[0],
                     message: "Running number inserted",
                   });
-                }
+                },
               );
             });
-          }
+          },
         );
       } else {
         // Running number already exists

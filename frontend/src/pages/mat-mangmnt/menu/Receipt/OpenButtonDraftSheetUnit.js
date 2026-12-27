@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { formatDate, getWeight } from "../../../../utils";
+import {
+  formatDate,
+  getWeight,
+  preventNumScroll,
+  preventArrowIncrement,
+} from "../../../../utils";
 import { toast } from "react-toastify";
 import CreateYesNoModal from "../../components/CreateYesNoModal";
 import DeleteSerialYesNoModal from "../../components/DeleteSerialYesNoModal";
@@ -25,6 +30,8 @@ function OpenButtonDraftSheetUnit(props) {
     .split("-")
     .reverse()
     .join("/");
+
+  const formType = location.state?.type;
 
   const userData = JSON.parse(localStorage.getItem("userData") || "{}");
 
@@ -336,13 +343,14 @@ function OpenButtonDraftSheetUnit(props) {
   }, []);
 
   // Updates selected material, sets related shape/parameters, and updates database & table
-  const changeMtrl = async (name, value) => {
+  let changeMtrl = async (name, value) => {
     const newSelectedMtrl = value ? [{ Mtrl_Code: value }] : [];
     setSelectedMtrl(newSelectedMtrl);
 
     mtrlDetails.map((material) => {
       if (material.Mtrl_Code === value) {
         let url1 = endpoints.getRowByMtrlCode + "?code=" + value;
+
         getRequest(url1, async (mtrlData) => {
           let Mtrlshape = mtrlData.Shape;
           setShape(Mtrlshape);
@@ -351,20 +359,45 @@ function OpenButtonDraftSheetUnit(props) {
 
           let gradeID =
             endpoints.getGradeID + "?gradeid=" + mtrlData.MtrlGradeID;
+
+          // MATERIAL API
           getRequest(gradeID, async (gradeData) => {
             inputPart.material = gradeData.Material;
-          });
 
-          let url2 = endpoints.getRowByShape + "?shape=" + mtrlData.Shape;
-          getRequest(url2, async (shapeData) => {
-            if (!shapeData.ShapeID) {
-              toast.error(
-                "ShapeID for MtrlCode doesnot exist please select other material"
+            let url2 = endpoints.getRowByShape + "?shape=" + mtrlData.Shape;
+
+            // SHAPE API
+            getRequest(url2, async (shapeData) => {
+              if (!shapeData.ShapeID) {
+                toast.error(
+                  "ShapeID for MtrlCode doesnot exist please select other material",
+                );
+                return;
+              }
+
+              inputPart.shapeID = shapeData.ShapeID;
+
+              setInputPart((prev) => ({
+                ...prev,
+                shapeID: shapeData.ShapeID,
+              }));
+
+              postRequest(
+                endpoints.updateMtrlReceiptDetails,
+                {
+                  ...inputPart,
+                  [name]: value,
+                  shapeID: inputPart.shapeID,
+                  shapeMtrlId: inputPart.shapeMtrlId,
+                  material: inputPart.material,
+                },
+                (data) => {
+                  if (data.affectedRows === 0) {
+                    toast.error("Record Not Updated");
+                  }
+                },
               );
-              return;
-            }
-            inputPart.shapeID = shapeData.ShapeID;
-            setInputPart(inputPart);
+            });
           });
         });
 
@@ -373,57 +406,44 @@ function OpenButtonDraftSheetUnit(props) {
         }
 
         if (material.Shape === "Sheet") {
-          // Sheet
           setPara1Label("Width");
           setPara2Label("Length");
           setPara3Label("");
           setUnitLabel1("mm");
           setUnitLabel2("mm");
           setSheetRowSelect(true);
-        } else {
-          setSheetRowSelect(false);
-        }
+        } else setSheetRowSelect(false);
 
         if (material.Shape === "Plate") {
-          // Plate
           setPara1Label("Length");
           setPara2Label("Width");
           setPara3Label("");
           setUnitLabel1("mm");
           setUnitLabel2("mm");
           setPlateRowSelect(true);
-        } else {
-          setPlateRowSelect(false);
-        }
+        } else setPlateRowSelect(false);
 
         if (
           material.Shape === "Tube Square" ||
           material.Shape === "Tube Rectangle" ||
           material.Shape === "Tube Round"
         ) {
-          // Tube
           setPara1Label("Length");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("mm");
           setTubeRowSelect(true);
-        } else {
-          setTubeRowSelect(false);
-        }
+        } else setTubeRowSelect(false);
 
         if (material.Shape === "Tiles" || material.Shape === "Strip") {
-          // Titles, Strip
           setPara1Label("");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("");
           setTilesStripRowSelect(true);
-        } else {
-          setTilesStripRowSelect(false);
-        }
+        } else setTilesStripRowSelect(false);
 
         if (material.Shape === "Block") {
-          // Block
           setPara1Label("Length");
           setPara2Label("Width");
           setPara3Label("Height");
@@ -431,60 +451,56 @@ function OpenButtonDraftSheetUnit(props) {
           setUnitLabel2("mm");
           setUnitLabel3("mm");
           setBlockRowSelect(true);
-        } else {
-          setBlockRowSelect(false);
-        }
+        } else setBlockRowSelect(false);
 
         if (material.Shape === "Cylinder") {
-          // Cylinder
           setPara1Label("Volume");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("CubicMtr");
           setCylinderRowSelect(true);
-        } else {
-          setCylinderRowSelect(false);
-        }
+        } else setCylinderRowSelect(false);
 
         if (material.Shape === "Units") {
-          // Units
           setPara1Label("Qty");
           setPara2Label("");
           setPara3Label("");
           setUnitLabel1("Nos");
           setUnitRowSelect(true);
-        } else {
-          setUnitRowSelect(false);
-        }
+        } else setUnitRowSelect(false);
       }
     });
 
-    setInputPart((preValue) => {
-      return {
-        ...preValue,
-        [name]: value,
-      };
-    });
+    setInputPart((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
+    // Sizes belong to the old material, so they are entered again
     inputPart[name] = value;
-    setInputPart(inputPart);
+    inputPart.dynamicPara1 = 0;
+    inputPart.dynamicPara2 = 0;
+    inputPart.dynamicPara3 = 0;
 
-    await delay(500);
-
-    postRequest(endpoints.updateMtrlReceiptDetails, inputPart, (data) => {
-      if (data.affectedRows !== 0) {
-      } else {
-        toast.error("Record Not Updated");
-      }
+    setInputPart({
+      ...inputPart,
+      [name]: value,
+      dynamicPara1: 0,
+      dynamicPara2: 0,
+      dynamicPara3: 0,
     });
 
+    // UPDATE TABLE GRID (the selected row, not only the last added one)
     const newArray = materialArray.map((p) =>
-      p.id === partUniqueId
+      p.id === inputPart.id
         ? {
             ...p,
             [name]: value,
+            dynamicPara1: 0,
+            dynamicPara2: 0,
+            dynamicPara3: 0,
           }
-        : p
+        : p,
     );
     setMaterialArray(newArray);
   };
@@ -517,7 +533,7 @@ function OpenButtonDraftSheetUnit(props) {
         } else {
           toast.error("Record Not Updated");
         }
-      }
+      },
     );
   };
 
@@ -529,7 +545,7 @@ function OpenButtonDraftSheetUnit(props) {
       toast.error("Please Enter Customer Document Material Reference");
     else if (formHeader.weight === "") {
       toast.error(
-        "Enter the Customer Material Weight as per Customer Document"
+        "Enter the Customer Material Weight as per Customer Document",
       );
     } else if (parseFloat(inputPart.accepted) > parseFloat(inputPart.qty)) {
       toast.error("Accepted value should be less than or equal to Received");
@@ -549,7 +565,10 @@ function OpenButtonDraftSheetUnit(props) {
           if (
             materialArray[i].mtrlCode == "" ||
             materialArray[i].qty == "" ||
-            materialArray[i].accepted == ""
+            materialArray[i].accepted == "" ||
+            materialArray[i].accepted == 0 ||
+            materialArray[i].accepted == "0.00" ||
+            materialArray[i].accepted == 0.0
           ) {
             flag1 = 1;
           }
@@ -565,7 +584,7 @@ function OpenButtonDraftSheetUnit(props) {
           toast.error("Please fill correct Material details");
         } else if (flag1 === 2) {
           toast.error(
-            "Accepted value should be less than or equal to Received"
+            "Accepted value should be less than or equal to Received",
           );
         } else {
           updateHeaderFunction();
@@ -600,7 +619,7 @@ function OpenButtonDraftSheetUnit(props) {
         formHeader.weight === undefined)
     ) {
       toast.error(
-        "Enter the Customer Material Weight as per Customer Document"
+        "Enter the Customer Material Weight as per Customer Document",
       );
     } else {
       let flag1 = 0;
@@ -685,11 +704,11 @@ function OpenButtonDraftSheetUnit(props) {
             "/MaterialManagement/Receipt/CustomerJobWork/SheetsAndOthers/New",
             {
               replace: true,
-            }
+            },
           );
           window.location.reload();
         }
-      }
+      },
     );
   };
 
@@ -697,7 +716,7 @@ function OpenButtonDraftSheetUnit(props) {
     setBoolVal3(false);
 
     const isAnyMtrlCodeEmpty = materialArray.some(
-      (item) => item.mtrlCode === ""
+      (item) => item.mtrlCode === "",
     );
 
     if (isAnyMtrlCodeEmpty) {
@@ -705,7 +724,12 @@ function OpenButtonDraftSheetUnit(props) {
       return;
     }
 
-    let count = materialArray.length + 1;
+    // Next number after the highest one, so a deleted serial is not repeated
+    const maxSrl = materialArray.reduce(
+      (max, item) => Math.max(max, parseInt(item.srl, 10) || 0),
+      0,
+    );
+    let count = maxSrl + 1;
     let srl = (count <= 9 ? "0" : "") + count;
 
     inputPart.rvId = formHeader.rvId;
@@ -788,6 +812,7 @@ function OpenButtonDraftSheetUnit(props) {
         setInsCheck(true);
       } else {
         inputPart.inspected = false;
+        inputPart.accepted = 0;
         setBoolVal5(false);
         setInsCheck(false);
       }
@@ -806,7 +831,7 @@ function OpenButtonDraftSheetUnit(props) {
 
         if (parseFloat(inputPart.accepted) > parseFloat(inputPart.qty)) {
           toast.error(
-            "Accepted value should be less than or equal to Received"
+            "Accepted value should be less than or equal to Received",
           );
         } else {
           let url = endpoints.getSpecific_Wt + "?code=" + inputPart.mtrlCode;
@@ -817,17 +842,17 @@ function OpenButtonDraftSheetUnit(props) {
                 data,
                 parseFloat(inputPart.dynamicPara1),
                 parseFloat(inputPart.dynamicPara2),
-                parseFloat(inputPart.dynamicPara3)
+                parseFloat(inputPart.dynamicPara3),
               );
 
             TotalWeightCalculated = TotalWeightCalculated / (1000 * 1000);
 
             inputPart.totalWeightCalculated = parseFloat(
-              TotalWeightCalculated
+              TotalWeightCalculated,
             ).toFixed(3);
 
             inputPart.totalWeight = parseFloat(TotalWeightCalculated).toFixed(
-              3
+              3,
             );
 
             inputPart["TotalWeightCalculated"] = TotalWeightCalculated;
@@ -838,7 +863,7 @@ function OpenButtonDraftSheetUnit(props) {
             postRequest(
               endpoints.updateHeaderMaterialReceiptRegister,
               formHeader,
-              (data) => {}
+              (data) => {},
             );
 
             const newArray = materialArray.map((p) =>
@@ -850,7 +875,7 @@ function OpenButtonDraftSheetUnit(props) {
                     inspected: inputPart.inspected == true ? 1 : 0,
                     totalWeightCalculated: inputPart.totalWeightCalculated,
                   }
-                : p
+                : p,
             );
             setMaterialArray(newArray);
             await delay(500);
@@ -871,7 +896,7 @@ function OpenButtonDraftSheetUnit(props) {
               (data) => {
                 if (data.affectedRows !== 0) {
                 }
-              }
+              },
             );
           });
         }
@@ -885,8 +910,12 @@ function OpenButtonDraftSheetUnit(props) {
             [name]: formattedValue,
             qty: inputPart.qty,
             inspected: inputPart.inspected == true ? 1 : 0,
+            accepted:
+              name === "qty" || (name === "inspected" && !e.target.checked)
+                ? 0
+                : p.accepted,
           }
-        : p
+        : p,
     );
     setMaterialArray(newArray);
     await delay(500);
@@ -894,7 +923,7 @@ function OpenButtonDraftSheetUnit(props) {
     postRequest(
       endpoints.updateMtrlReceiptDetailsAfter,
       inputPart,
-      (data) => {}
+      (data) => {},
     );
     await delay(500);
   };
@@ -904,6 +933,7 @@ function OpenButtonDraftSheetUnit(props) {
     clickToSelect: true,
     bgColor: "#8A92F0",
     onSelect: (row) => {
+      setBoolVal3(false);
       setSelectedMtrl([{ Mtrl_Code: row.mtrlCode }]);
 
       if (row.updated === 1) {
@@ -956,7 +986,7 @@ function OpenButtonDraftSheetUnit(props) {
               dynamicPara3: parseInt(obj.DynamicPara3),
               shapeID: obj.ShapeID,
               qty: parseInt(obj.Qty),
-              inspected: obj.Inspected,
+              inspected: obj.Inspected ? true : false,
               locationNo: obj.LocationNo,
               updated: obj.UpDated,
               accepted: parseInt(obj.Accepted),
@@ -965,6 +995,9 @@ function OpenButtonDraftSheetUnit(props) {
               qtyUsed: parseInt(obj.QtyUsed),
               qtyReturned: obj.QtyReturned,
             });
+
+            // Inspected rows stay locked until Inspected is unticked
+            setBoolVal5(obj.Inspected ? true : false);
 
             if (obj.ShapeID === 1) {
               // Sheet
@@ -1061,7 +1094,7 @@ function OpenButtonDraftSheetUnit(props) {
           data,
           parseFloat(inputPart.dynamicPara1),
           parseFloat(inputPart.dynamicPara2),
-          parseFloat(inputPart.dynamicPara3)
+          parseFloat(inputPart.dynamicPara3),
         );
 
         const finalWeight = Math.round(weight * 0.000001 * 100) / 100;
@@ -1112,7 +1145,7 @@ function OpenButtonDraftSheetUnit(props) {
         postRequest(
           endpoints.updateMtrlReceiptDetailsUpdated,
           updateObj,
-          async (data) => {}
+          async (data) => {},
         );
 
         for (let i = 0; i < materialArray.length; i++) {
@@ -1143,13 +1176,13 @@ function OpenButtonDraftSheetUnit(props) {
         async (data) => {
           if (data.countResult[0].count < parseFloat(inputPart.accepted)) {
             toast.error(
-              "Received Material Already used, to return create a Issue Voucher"
+              "Received Material Already used, to return create a Issue Voucher",
             );
             return;
           } else {
             if (data.inUseResult[0].inUseCount > 0) {
               toast.error(
-                "Material already in use for production, cannot take out from stock"
+                "Material already in use for production, cannot take out from stock",
               );
               return;
             } else {
@@ -1173,7 +1206,7 @@ function OpenButtonDraftSheetUnit(props) {
               }
             }
           }
-        }
+        },
       );
 
       let updateObj = {
@@ -1183,7 +1216,7 @@ function OpenButtonDraftSheetUnit(props) {
       await postRequest(
         endpoints.updateMtrlReceiptDetailsUpdated,
         updateObj,
-        async (data) => {}
+        async (data) => {},
       );
 
       await updateStockRegister();
@@ -1199,7 +1232,7 @@ function OpenButtonDraftSheetUnit(props) {
 
       const response = await postRequest(
         endpoints.updateAfterRemoveStock,
-        requestData
+        requestData,
       );
     } catch (error) {}
   };
@@ -1241,7 +1274,7 @@ function OpenButtonDraftSheetUnit(props) {
 
           const sumTotalWeightCalculated = newArray.reduce(
             (sum, obj) => sum + parseFloat(obj.totalWeightCalculated),
-            0
+            0,
           );
 
           setCalcWeightVal(sumTotalWeightCalculated.toFixed(3));
@@ -1256,7 +1289,7 @@ function OpenButtonDraftSheetUnit(props) {
             (data) => {
               if (data.affectedRows !== 0) {
               }
-            }
+            },
           );
         }
       });
@@ -1276,24 +1309,25 @@ function OpenButtonDraftSheetUnit(props) {
     ["e", "E", "+", "-"].includes(e.key) && e.preventDefault();
 
   const filterMaterials = () => {
-    if (location?.state?.type === "sheets") {
+    const draftType = location?.state?.type;
+    if (draftType === "jobworksheets" || draftType === "purchaseOthers") {
       return mtrlDetails.filter(
         (material) =>
           material.Shape !== "Units" &&
           material.Shape !== "Cylinder" &&
           material.Shape !== null &&
-          material.Mtrl_Code !== ""
+          material.Mtrl_Code !== "",
       );
-    } else if (location?.state?.type === "units") {
+    } else if (draftType === "jobworkUnits" || draftType === "purchaseUnits") {
       return mtrlDetails.filter(
         (material) =>
           material.Shape === "Units" &&
           material.Shape !== null &&
-          material.Mtrl_Code !== ""
+          material.Mtrl_Code !== "",
       );
     } else {
       return mtrlDetails.filter(
-        (material) => material.Shape !== null && material.Mtrl_Code !== ""
+        (material) => material.Shape !== null && material.Mtrl_Code !== "",
       );
     }
   };
@@ -1389,7 +1423,10 @@ function OpenButtonDraftSheetUnit(props) {
             <input
               className="input-disabled mt-1"
               type="number"
-              onKeyDown={blockInvalidChar}
+              onKeyDown={(e) => {
+                blockInvalidChar(e);
+                preventArrowIncrement(e);
+              }}
               min="0"
               autoComplete="off"
               name="weight"
@@ -1400,6 +1437,7 @@ function OpenButtonDraftSheetUnit(props) {
               }
               onChange={InputHeaderEvent}
               disabled={boolVal4}
+              onWheel={preventNumScroll}
             />
           </div>
         </div>
@@ -1485,7 +1523,23 @@ function OpenButtonDraftSheetUnit(props) {
               className="button-style "
               id="btnclose"
               type="submit"
-              onClick={() => nav("/MaterialManagement")}
+              onClick={() => {
+                if (formType === "jobworkUnits") {
+                  nav(
+                    "/MaterialManagement/Receipt/CustomerJobWork/Units/DraftRVList",
+                  );
+                } else if (formType === "jobworksheets") {
+                  nav(
+                    "/MaterialManagement/Receipt/CustomerJobWork/SheetsAndOthers/DraftRVList",
+                  );
+                } else if (formType === "purchaseUnits") {
+                  nav("/MaterialManagement/Receipt/Purchase/Units/DraftRVList");
+                } else if (formType === "purchaseOthers") {
+                  nav(
+                    "/MaterialManagement/Receipt/Purchase/Others/DraftRVList",
+                  );
+                }
+              }}
             >
               Close
             </button>
@@ -1663,10 +1717,14 @@ function OpenButtonDraftSheetUnit(props) {
                                 : inputPart.dynamicPara1
                             }
                             disabled={boolVal5 || materialArray.length === 0}
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1688,11 +1746,15 @@ function OpenButtonDraftSheetUnit(props) {
                                 ? ""
                                 : inputPart.dynamicPara2
                             }
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1721,10 +1783,14 @@ function OpenButtonDraftSheetUnit(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1747,11 +1813,15 @@ function OpenButtonDraftSheetUnit(props) {
                                 : inputPart.dynamicPara2
                             }
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1780,10 +1850,14 @@ function OpenButtonDraftSheetUnit(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1816,10 +1890,14 @@ function OpenButtonDraftSheetUnit(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1842,11 +1920,15 @@ function OpenButtonDraftSheetUnit(props) {
                                 : inputPart.dynamicPara2
                             }
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1870,11 +1952,15 @@ function OpenButtonDraftSheetUnit(props) {
                                 : inputPart.dynamicPara3
                             }
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
                             disabled={boolVal5}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1903,10 +1989,14 @@ function OpenButtonDraftSheetUnit(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1935,10 +2025,14 @@ function OpenButtonDraftSheetUnit(props) {
                             }
                             disabled={boolVal5}
                             min="0"
-                            onKeyDown={blockInvalidChar}
+                            onKeyDown={(e) => {
+                              blockInvalidChar(e);
+                              preventArrowIncrement(e);
+                            }}
                             onChange={(e) => {
                               changeMaterialHandle(e, inputPart.id);
                             }}
+                            onWheel={preventNumScroll}
                           />
                         </div>
                         <div className="col-md-2">
@@ -1967,11 +2061,15 @@ function OpenButtonDraftSheetUnit(props) {
                             : inputPart.qty
                         }
                         disabled={boolVal4 || materialArray.length === 0}
-                        onKeyDown={blockInvalidQtyChar}
+                        onKeyDown={(e) => {
+                          blockInvalidQtyChar(e);
+                          preventArrowIncrement(e);
+                        }}
                         min="0"
                         onChange={(e) => {
                           changeMaterialHandle(e, inputPart.id);
                         }}
+                        onWheel={preventNumScroll}
                       />
                     </div>
 
@@ -1999,7 +2097,10 @@ function OpenButtonDraftSheetUnit(props) {
                         className="input-disabled mt-2"
                         type="number"
                         name="accepted"
-                        onKeyDown={blockInvalidQtyChar}
+                        onKeyDown={(e) => {
+                          blockInvalidQtyChar(e);
+                          preventArrowIncrement(e);
+                        }}
                         value={
                           inputPart.accepted === "0" || inputPart.accepted === 0
                             ? ""
@@ -2010,6 +2111,7 @@ function OpenButtonDraftSheetUnit(props) {
                         onChange={(e) => {
                           changeMaterialHandle(e, inputPart.id);
                         }}
+                        onWheel={preventNumScroll}
                       />
                     </div>
 
@@ -2069,8 +2171,12 @@ function OpenButtonDraftSheetUnit(props) {
                             : inputPart.totalWeight
                         }
                         onChange={changeMaterialHandle}
-                        onKeyDown={blockInvalidChar}
+                        onKeyDown={(e) => {
+                          blockInvalidChar(e);
+                          preventArrowIncrement(e);
+                        }}
                         disabled={boolVal4 || materialArray.length === 0}
+                        onWheel={preventNumScroll}
                       />
                     </div>
                   </div>

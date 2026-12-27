@@ -75,7 +75,7 @@ function LocationStockReport() {
     if (value === "customer") {
       if (custCode !== "-1") {
         let newArray = secondTableAll.filter(
-          (item) => item.Cust_Code === custCode
+          (item) => item.Cust_Code === custCode,
         );
         setSecondTable(newArray);
       }

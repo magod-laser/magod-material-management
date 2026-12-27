@@ -69,7 +69,7 @@ function MaterialMoverForm(props) {
   const changeLocation = async (e) => {
     setSelectedLocation(e[0].LocationNo);
     setMsg(
-      "Are you sure you want to shift a material " + e[0].LocationNo + "?"
+      "Are you sure you want to shift a material " + e[0].LocationNo + "?",
     );
   };
 
@@ -171,7 +171,7 @@ function MaterialMoverForm(props) {
 
             setSelectedRows(selectedRows);
             setSelectedIndex([]);
-          }
+          },
         );
       }
       setSelectedRows([]);
@@ -299,12 +299,12 @@ function MaterialMoverForm(props) {
         setSelectedIndex([...selectedIndex, row.MtrlStockID]);
       } else {
         setSelectedIndex(
-          selectedIndex.filter((item) => item != row.MtrlStockID)
+          selectedIndex.filter((item) => item != row.MtrlStockID),
         );
         setSelectedRows(
           selectedRows.filter((obj) => {
             return obj.MtrlStockID !== row.MtrlStockID;
-          })
+          }),
         );
       }
     },
@@ -314,7 +314,7 @@ function MaterialMoverForm(props) {
         setSelectedIndex(
           row.map((val, i) => {
             return val.MtrlStockID;
-          })
+          }),
         );
       } else {
         setSelectedIndex([]);
@@ -330,7 +330,7 @@ function MaterialMoverForm(props) {
 
     if (e[0].Cust_Code) {
       const newArray = allData.filter(
-        (obj) => obj.Cust_Code === e[0].Cust_Code
+        (obj) => obj.Cust_Code === e[0].Cust_Code,
       );
       setFirstTable(newArray);
     } else {

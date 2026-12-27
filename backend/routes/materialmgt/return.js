@@ -28,29 +28,41 @@ returnRouter.get("/profileMaterialFirst", async (req, res, next) => {
         }
 
         const query = `
-          SELECT 
-            m1.Rv_date,
-            m.Mtrl_Rv_id,
-            m1.Cust_Code,
-            m1.RV_No,
-            m1.CustDocuNo AS Cust_Docu_No,
-            m.Mtrl_Code,
-            m.DynamicPara1,
-            m.DynamicPara2,
-            m.DynamicPara3,
-            m.Scrap,
-            SUM(m.Weight) AS Weight,
-            SUM(m.ScrapWeight) AS ScrapWeight,
-            COUNT(m.MtrlStockID) AS InStock
-          FROM magodmis.mtrlstocklist m
-          INNER JOIN magodmis.material_receipt_register m1 
-            ON m1.Rv_No = m.rv_No
+          SELECT
+          m1.Rv_date,
+          m.Mtrl_Rv_id,
+          m1.Cust_Code,
+          m1.RV_No,
+          m1.CustDocuNo AS Cust_Docu_No,
+          m.Mtrl_Code,
+          m.DynamicPara1,
+          m.DynamicPara2,
+          m.DynamicPara3,
+          m.Scrap,
+          SUM(m.Weight) AS Weight,
+          SUM(m.ScrapWeight) AS ScrapWeight,
+          COUNT(m.MtrlStockID) AS InStock
+          FROM magodmis.mtrlstocklist AS m
+          INNER JOIN magodmis.material_receipt_register AS m1
+          ON m1.Rv_No = m.Rv_No
           WHERE
-            m.Issue = 0
-            AND m.Cust_Code = ?
-            AND m1.RVStatus = 'Received'
-          GROUP BY m.Mtrl_Rv_id, m.Mtrl_Code, m.DynamicPara1, m.DynamicPara2, m.Scrap
-          ORDER BY m.Mtrl_Rv_id DESC
+          m.Issue = 0
+          AND (m.Scrap = -1 OR m.Locked = 0)
+          AND m.Cust_Code = ?
+          AND m1.RVStatus = 'Received'
+          GROUP BY
+          m1.Rv_date,
+          m.Mtrl_Rv_id,
+          m1.Cust_Code,
+          m1.RV_No,
+          m1.CustDocuNo,
+          m.Mtrl_Code,
+          m.DynamicPara1,
+          m.DynamicPara2,
+          m.DynamicPara3,
+          m.Scrap
+          ORDER BY
+          m.Mtrl_Rv_id DESC;
         `;
 
         const values = [Cust_Code];
@@ -60,7 +72,7 @@ returnRouter.get("/profileMaterialFirst", async (req, res, next) => {
             errorLogger.error(
               "Error fetching profile material first records",
               err,
-              { endpoint: "/profileMaterialFirst", Cust_Code }
+              { endpoint: "/profileMaterialFirst", Cust_Code },
             );
             return res
               .status(500)
@@ -73,12 +85,12 @@ returnRouter.get("/profileMaterialFirst", async (req, res, next) => {
               endpoint: "/profileMaterialFirst",
               Cust_Code,
               recordsFetched: data.length,
-            }
+            },
           );
 
           res.send(data || []);
         });
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error in /profileMaterialFirst", error, {
@@ -100,8 +112,7 @@ returnRouter.get("/profileMaterialSecond", async (req, res, next) => {
   });
 
   try {
-    const query = `
-      SELECT 
+    const query = `SELECT 
         m1.RVId,
         m1.Cust_Code,
         m1.RV_No,
@@ -119,14 +130,13 @@ returnRouter.get("/profileMaterialSecond", async (req, res, next) => {
         m.MtrlStockID
       FROM magodmis.mtrlstocklist m
       INNER JOIN magodmis.material_receipt_register m1 
-        ON m1.Rv_No = m.rv_No
+        ON m1.Rv_No = m.Rv_No
       WHERE
         m.Issue = 0
+        AND (m.Scrap = -1 OR m.Locked = 0)
         AND m.Cust_Code = ?
         AND m1.RVStatus = 'Received'
-      ORDER BY m.MtrlStockID
-    `;
-
+      ORDER BY m.MtrlStockID`;
     const values = [Cust_Code];
 
     misQueryMod(query, values, (err, data) => {
@@ -134,7 +144,7 @@ returnRouter.get("/profileMaterialSecond", async (req, res, next) => {
         errorLogger.error(
           "Error fetching profile material second records",
           err,
-          { endpoint: "/profileMaterialSecond", Cust_Code }
+          { endpoint: "/profileMaterialSecond", Cust_Code },
         );
         return res
           .status(500)
@@ -184,7 +194,7 @@ returnRouter.get("/partFirst", async (req, res, next) => {
             {
               endpoint: "/partFirst",
               Cust_Code,
-            }
+            },
           );
           return res
             .status(500)
@@ -198,7 +208,7 @@ returnRouter.get("/partFirst", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -207,7 +217,7 @@ returnRouter.get("/partFirst", async (req, res, next) => {
       {
         endpoint: "/partFirst",
         Cust_Code,
-      }
+      },
     );
     next(error);
   }
@@ -238,7 +248,7 @@ returnRouter.get("/partSecond", async (req, res, next) => {
             {
               endpoint: "/partSecond",
               Cust_Code,
-            }
+            },
           );
           return res
             .status(500)
@@ -252,7 +262,7 @@ returnRouter.get("/partSecond", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -261,7 +271,7 @@ returnRouter.get("/partSecond", async (req, res, next) => {
       {
         endpoint: "/partSecond",
         Cust_Code,
-      }
+      },
     );
     next(error);
   }

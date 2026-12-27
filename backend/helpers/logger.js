@@ -17,7 +17,7 @@ const logFormat = format.combine(
   format.timestamp(),
   customTimestamp(),
   format.json(),
-  format.prettyPrint()
+  format.prettyPrint(),
 );
 
 // Create an info logger with daily rotation

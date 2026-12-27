@@ -17,6 +17,8 @@ function UnitsMatAllotmentForm() {
 
   const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
+  const formType = location.state?.formType;
+
   const [formHeader, setFormHeader] = useState({});
   const [firstTable, setFirstTable] = useState([]);
   const [secondTable, setSecondTable] = useState([]);
@@ -26,7 +28,7 @@ function UnitsMatAllotmentForm() {
   const [firstTableSelectIndex, setFirstTableSelectIndex] = useState([]);
   const [secondTableSelectIndex, setSecondTableSelectIndex] = useState([]);
   const [selectedRowsInSecondTable, setSelectedRowsInSecondTable] = useState(
-    []
+    [],
   );
 
   const [loading, setLoading] = useState(false);
@@ -39,46 +41,61 @@ function UnitsMatAllotmentForm() {
 
   const fetchData = async () => {
     setLoading(true);
-    //get formHeader data
+
+    // get formHeader data
     let url1 = endpoints.getRowByNCID + "?id=" + location.state.ncid;
 
     getRequest(url1, async (data) => {
       data["QtyAllottedTemp"] = data.QtyAllotted;
-
       setFormHeader(data);
 
-      let url2 = endpoints.getCustomerByCustCode + "?code=" + data.Cust_Code;
-
-      getRequest(url2, async (data1) => {
+      // get shape data
+      let url2 = endpoints.getShapeByMaterial + "?material=" + data.Mtrl_Code;
+      getRequest(url2, async (shapeData) => {
+        // update header with shape
         setFormHeader({
           ...data,
-          customer: data1.Cust_name,
+          shape: shapeData.Shape,
         });
-      });
 
-      //get first table data
-      let url3 =
-        endpoints.getMaterialAllotmentTable1 +
-        "?MtrlCode=" +
-        data.Mtrl_Code +
-        "&CustCode=" +
-        data.Cust_Code +
-        "&CustMtrl=" +
-        data.CustMtrl +
-        "&shape=" +
-        data.Shape +
-        "&para1=" +
-        data.Para1 +
-        "&para2=" +
-        data.Para2;
-      getRequest(url3, async (data2) => {
-        setFirstTable(data2);
-        setLoading(false);
-        if (data2.length == 0) {
-          toast.warning(
-            "There is no material to allot for this program. Check if you have added the material to customer stock?."
-          );
-        }
+        // get customer data
+        let url3 = endpoints.getCustomerByCustCode + "?code=" + data.Cust_Code;
+        getRequest(url3, async (data1) => {
+          setFormHeader({
+            ...data,
+            customer: data1.Cust_name,
+            shape: shapeData.Shape,
+          });
+        });
+
+        let url4 =
+          endpoints.getMaterialAllotmentTable1 +
+          "?MtrlCode=" +
+          data.Mtrl_Code +
+          "&CustCode=" +
+          data.Cust_Code +
+          "&CustMtrl=" +
+          data.CustMtrl +
+          "&shape=" +
+          shapeData.Shape +
+          "&para1=" +
+          data.Para1 +
+          "&para2=" +
+          data.Para2;
+
+        getRequest(url4, async (data2) => {
+          setLoading(false);
+          if (Array.isArray(data2)) {
+            setFirstTable(data2);
+            if (data2.length === 0) {
+              toast.warning(
+                "There is no material to allot for this program. Check if you have added the material to customer stock.",
+              );
+            }
+          } else {
+            setFirstTable([]);
+          }
+        });
       });
     });
   };
@@ -178,12 +195,12 @@ function UnitsMatAllotmentForm() {
         });
 
         const updatedFirstTableRow = firstTableRow.filter(
-          (obj) => obj.MtrlStockID !== row.MtrlStockID
+          (obj) => obj.MtrlStockID !== row.MtrlStockID,
         );
         setFirstTableRow(updatedFirstTableRow);
         setSecondTableRow(updatedFirstTableRow);
         setFirstTableSelectIndex(
-          firstTableSelectIndex.filter((item) => item != row.MtrlStockID)
+          firstTableSelectIndex.filter((item) => item != row.MtrlStockID),
         );
       }
     },
@@ -233,14 +250,14 @@ function UnitsMatAllotmentForm() {
         ]);
       } else {
         const updatedSecondTableSelectIndex = secondTableSelectIndex.filter(
-          (item) => item !== row.MtrlStockID
+          (item) => item !== row.MtrlStockID,
         );
         setSecondTableSelectIndex(updatedSecondTableSelectIndex);
 
         setSelectedRowsInSecondTable((prevSelectedRows) =>
           prevSelectedRows.filter(
-            (selectedRow) => selectedRow.MtrlStockID !== row.MtrlStockID
-          )
+            (selectedRow) => selectedRow.MtrlStockID !== row.MtrlStockID,
+          ),
         );
       }
     },
@@ -277,7 +294,7 @@ function UnitsMatAllotmentForm() {
     const updatedFirstTable = firstTable.map((row) => {
       if (
         selectedRowsInSecondTable.some(
-          (selectedRow) => selectedRow.MtrlStockID === row.MtrlStockID
+          (selectedRow) => selectedRow.MtrlStockID === row.MtrlStockID,
         )
       ) {
         return {
@@ -304,7 +321,7 @@ function UnitsMatAllotmentForm() {
 
     let secondTableRowObj = secondTableRow.filter((obj1) => {
       return !selectedRowsInSecondTable.some(
-        (obj2) => obj1.MtrlStockID === obj2.MtrlStockID
+        (obj2) => obj1.MtrlStockID === obj2.MtrlStockID,
       );
     });
 
@@ -370,7 +387,7 @@ function UnitsMatAllotmentForm() {
                   if (data.affectedRows !== 0) {
                   } else {
                   }
-                }
+                },
               );
 
               let noreturn = 0;
@@ -417,7 +434,7 @@ function UnitsMatAllotmentForm() {
                     if (data.affectedRows !== 0) {
                     } else {
                     }
-                  }
+                  },
                 );
 
                 let header4 = {
@@ -442,7 +459,7 @@ function UnitsMatAllotmentForm() {
                     if (data.affectedRows !== 0) {
                     } else {
                     }
-                  }
+                  },
                 );
               }
 
@@ -463,7 +480,7 @@ function UnitsMatAllotmentForm() {
 
                 localStorage.setItem(
                   "issuevoucer",
-                  "Issue Voucher number is created: " + series
+                  "Issue Voucher number is created: " + series,
                 );
                 localStorage.issuevoucer =
                   "Issue Voucher number is created : " + series;
@@ -471,7 +488,7 @@ function UnitsMatAllotmentForm() {
               }
             } else {
             }
-          }
+          },
         );
       });
     }
@@ -482,8 +499,8 @@ function UnitsMatAllotmentForm() {
       nav(
         "/MaterialManagement/ShopFloorIssue/IVListProfileCutting/Closed/ShopMatIssueVoucher",
         {
-          state: { issueIDVal: issueidval },
-        }
+          state: { issueIDVal: issueidval, formType: formType },
+        },
       );
     } else {
     }
@@ -735,7 +752,13 @@ function UnitsMatAllotmentForm() {
                   className="button-style "
                   id="btnclose"
                   type="submit"
-                  onClick={() => nav("/MaterialManagement")}
+                  onClick={() =>
+                    nav(
+                      formType === "Units"
+                        ? "/MaterialManagement/ShopFloorIssue/Service/Units"
+                        : "/MaterialManagement/ShopFloorIssue/ProfileCutting",
+                    )
+                  }
                 >
                   Close
                 </button>

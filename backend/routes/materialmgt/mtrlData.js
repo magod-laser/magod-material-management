@@ -59,7 +59,7 @@ mtrlDataRouter.get("/getRowByMtrlCode", async (req, res, next) => {
           {
             endpoint: "/getRowByMtrlCode",
             code,
-          }
+          },
         );
         return res
           .status(500)
@@ -81,7 +81,7 @@ mtrlDataRouter.get("/getRowByMtrlCode", async (req, res, next) => {
       {
         endpoint: "/getRowByMtrlCode",
         code,
-      }
+      },
     );
     next(error);
   }
@@ -128,7 +128,7 @@ mtrlDataRouter.get("/getGradeID", async (req, res, next) => {
       {
         endpoint: "/getGradeID",
         gradeid,
-      }
+      },
     );
     next(error);
   }
@@ -161,7 +161,7 @@ mtrlDataRouter.get("/getSpecific_Wt", async (req, res, next) => {
           {
             endpoint: "/getSpecific_Wt",
             Mtrl_Code: code,
-          }
+          },
         );
         return res
           .status(500)
@@ -174,7 +174,7 @@ mtrlDataRouter.get("/getSpecific_Wt", async (req, res, next) => {
           endpoint: "/getSpecific_Wt",
           Mtrl_Code: code,
           recordsFetched: data.length,
-        }
+        },
       );
 
       res.send(data[0] || null);
@@ -186,7 +186,7 @@ mtrlDataRouter.get("/getSpecific_Wt", async (req, res, next) => {
       {
         endpoint: "/getSpecific_Wt",
         Mtrl_Code: code,
-      }
+      },
     );
     next(error);
   }

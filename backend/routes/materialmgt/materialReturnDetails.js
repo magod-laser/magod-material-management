@@ -37,7 +37,7 @@ materialReturnDetailsRouter.post("/insert", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -47,7 +47,7 @@ materialReturnDetailsRouter.post("/insert", async (req, res, next) => {
         endpoint: "/insert",
         IV_NO,
         DelDate,
-      }
+      },
     );
     next(error);
   }
@@ -84,7 +84,7 @@ materialReturnDetailsRouter.post("/deleteByIVNO", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error(
@@ -93,7 +93,7 @@ materialReturnDetailsRouter.post("/deleteByIVNO", async (req, res, next) => {
       {
         endpoint: "/deleteByIVNO",
         IV_NO,
-      }
+      },
     );
     next(error);
   }

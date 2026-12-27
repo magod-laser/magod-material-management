@@ -45,7 +45,7 @@ materialReceiptRegisterRouter.get(
               endpoint: "/getByTypeMaterialReceiptRegister",
               type1,
               type2,
-            }
+            },
           );
           return res
             .status(500)
@@ -59,7 +59,7 @@ materialReceiptRegisterRouter.get(
             type1,
             type2,
             recordsFetched: data.length,
-          }
+          },
         );
 
         res.send(data);
@@ -72,11 +72,11 @@ materialReceiptRegisterRouter.get(
           endpoint: "/getByTypeMaterialReceiptRegister",
           type1,
           type2,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch material receipt register by RvID
@@ -99,7 +99,7 @@ materialReceiptRegisterRouter.get(
           errorLogger.error(
             "Error fetching material_receipt_register by RvID",
             err,
-            { RvID: id }
+            { RvID: id },
           );
           return next(err);
         }
@@ -113,11 +113,11 @@ materialReceiptRegisterRouter.get(
       errorLogger.error(
         "Unexpected error in /getByTypeMaterialReceiptRegisterByRvID",
         error,
-        { RvID: req.query.id }
+        { RvID: req.query.id },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Insert header for material receipt register
@@ -175,7 +175,7 @@ materialReceiptRegisterRouter.post(
             {
               endpoint: "/insertHeaderMaterialReceiptRegister",
               customer,
-            }
+            },
           );
           return res
             .status(500)
@@ -188,7 +188,7 @@ materialReceiptRegisterRouter.post(
             endpoint: "/insertHeaderMaterialReceiptRegister",
             customer,
             recordsAffected: data.affectedRows,
-          }
+          },
         );
 
         res.json(data);
@@ -200,11 +200,11 @@ materialReceiptRegisterRouter.post(
         {
           endpoint: "/insertHeaderMaterialReceiptRegister",
           customer,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update header for material receipt register
@@ -262,7 +262,7 @@ materialReceiptRegisterRouter.post(
             {
               endpoint: "/updateHeaderMaterialReceiptRegister",
               rvId,
-            }
+            },
           );
           return res
             .status(500)
@@ -275,7 +275,7 @@ materialReceiptRegisterRouter.post(
             endpoint: "/updateHeaderMaterialReceiptRegister",
             rvId,
             recordsAffected: data.affectedRows,
-          }
+          },
         );
 
         res.send(data);
@@ -287,11 +287,11 @@ materialReceiptRegisterRouter.post(
         {
           endpoint: "/updateHeaderMaterialReceiptRegister",
           rvId,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Delete details of material receipt register and material_receipt_register
@@ -306,7 +306,7 @@ materialReceiptRegisterRouter.post(
         endpoint: "/deleteHeaderMaterialReceiptRegisterAndDetails",
         method: req.method,
         rvId,
-      }
+      },
     );
 
     try {
@@ -325,7 +325,7 @@ materialReceiptRegisterRouter.post(
             {
               endpoint: "/deleteHeaderMaterialReceiptRegisterAndDetails",
               rvId,
-            }
+            },
           );
           return res
             .status(500)
@@ -347,7 +347,7 @@ materialReceiptRegisterRouter.post(
               {
                 endpoint: "/deleteHeaderMaterialReceiptRegisterAndDetails",
                 rvId,
-              }
+              },
             );
             return res
               .status(500)
@@ -360,7 +360,7 @@ materialReceiptRegisterRouter.post(
               endpoint: "/deleteHeaderMaterialReceiptRegisterAndDetails",
               rvId,
               recordsAffected: headerResult.affectedRows,
-            }
+            },
           );
 
           res.json({ message: "Header and details deleted successfully." });
@@ -373,11 +373,11 @@ materialReceiptRegisterRouter.post(
         {
           endpoint: "/deleteHeaderMaterialReceiptRegisterAndDetails",
           rvId,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = materialReceiptRegisterRouter;

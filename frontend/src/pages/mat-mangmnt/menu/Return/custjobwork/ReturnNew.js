@@ -33,7 +33,7 @@ function ReturnNew() {
   let changeCustomer = async (e) => {
     setCustCode(e[0].Cust_Code);
     let foundCustomer = custdata.filter(
-      (obj) => obj.Cust_Code === e[0].Cust_Code
+      (obj) => obj.Cust_Code === e[0].Cust_Code,
     );
     setCustName(foundCustomer[0].Cust_name);
     setCustCSTNo(foundCustomer[0].CST_No);

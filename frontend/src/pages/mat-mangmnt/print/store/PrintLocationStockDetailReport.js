@@ -29,7 +29,7 @@ function PrintLocationStockDetailReport(props) {
           tableData={props.tableData}
           tabletotal={props.tabletotal}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

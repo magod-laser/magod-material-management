@@ -58,9 +58,9 @@ function StockList(props) {
       setSecondTable([]);
       setThirdTable([]);
     } else {
-      let url1 = endpoints.getStockListByCustCodeFirst + "?code=0";
-      let url2 = endpoints.getStockListByCustCodeSecond + "?code=0";
-      let url3 = endpoints.getStockListByCustCodeThird + "?code=0";
+      let url1 = endpoints.getStockListByCustCodeFirst + "?code=0000";
+      let url2 = endpoints.getStockListByCustCodeSecond + "?code=0000";
+      let url3 = endpoints.getStockListByCustCodeThird + "?code=0000";
       //first table
       getRequest(url1, (data) => {
         for (let i = 0; i < data.length; i++) {
@@ -266,7 +266,7 @@ function StockList(props) {
     bgColor: "#98A8F8",
     onSelect: (row) => {
       setSecondTable(
-        secondAllData.filter((obj) => obj.Material === row.Material)
+        secondAllData.filter((obj) => obj.Material === row.Material),
       );
     },
   };
@@ -277,7 +277,7 @@ function StockList(props) {
     bgColor: "#98A8F8",
     onSelect: (row, isSelect, rowIndex, e) => {
       setThirdTable(
-        thirdAllData.filter((obj) => obj.Mtrl_Code === row.Mtrl_Code)
+        thirdAllData.filter((obj) => obj.Mtrl_Code === row.Mtrl_Code),
       );
     },
   };
@@ -334,28 +334,24 @@ function StockList(props) {
     };
 
     fullStockTable.push(obj);
+  }
 
-    totqty = 0;
-    totwt = 0;
-    tempdata = [];
-    for (let j = 0; j < thirdAllData.length; j++) {
-      if (
-        firstTable[i].Material === thirdAllData[j].Material &&
-        thirdAllData[j].Scrap !== 0
-      ) {
-        tempdata.push(thirdAllData[j]);
-        totqty = totqty + parseInt(thirdAllData[j].Qty);
-        totwt = totwt + parseFloat(thirdAllData[j].Weight);
-      }
+  // Scrap Material Details for the Full Stock PDF.
+  // Built straight from the third-table rows, grouped by each row's own
+  // Material, so scrap is never lost if its material isn't in the first table.
+  // Number() handles Scrap coming back as -1, "-1", 1 or true.
+  for (let j = 0; j < thirdAllData.length; j++) {
+    const row = thirdAllData[j];
+    if (Number(row.Scrap) === 0 || !row.Scrap) continue;
+    let group = fullStockScrapTable.find((g) => g.material === row.Material);
+    if (!group) {
+      group = { material: row.Material, totqty: 0, totwt: 0, data: [] };
+      fullStockScrapTable.push(group);
     }
-    obj = {
-      material: firstTable[i].Material,
-      totqty: totqty,
-      totwt: totwt,
-      data: tempdata,
-    };
-
-    fullStockScrapTable.push(obj);
+    group.data.push(row);
+    group.totqty = group.totqty + parseInt(row.Qty || 0);
+    // scrap pieces carry their weight in ScrapWeight (Weight is 0)
+    group.totwt = group.totwt + parseFloat(row.ScrapWeight || 0);
   }
 
   delay(500);
@@ -409,7 +405,7 @@ function StockList(props) {
           scrapFlag={scrapDataTbl.length}
           customerDetails={customerDetails}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
@@ -443,7 +439,7 @@ function StockList(props) {
           fullStockTable={fullStockTable}
           fullStockScrapTable={fullStockScrapTable}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

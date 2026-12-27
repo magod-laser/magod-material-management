@@ -30,7 +30,7 @@ function PrintDailyReportReceipt(props) {
           totqty={props.totqty}
           totalweight={props.totalweight}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

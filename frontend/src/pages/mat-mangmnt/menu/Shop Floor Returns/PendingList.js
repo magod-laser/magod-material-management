@@ -15,6 +15,17 @@ import { HashLoader } from "react-spinners";
 const { getRequest, postRequest } = require("../../../api/apiinstance");
 const { endpoints } = require("../../../api/constants");
 
+// Used / Rejected can come from the DB as 1 or -1 (both mean ticked)
+const isSet = (v) => v !== null && v !== undefined && Number(v) !== 0;
+// postRequest as a promise, so every update can finish before the refresh
+const post = (url, body) =>
+  new Promise((resolve) => {
+    postRequest(url, body, resolve).catch(() => resolve(null));
+  });
+// true when an update came back with an error (or no answer at all)
+const failed = (results) =>
+  results.some((r) => r === null || r === undefined || r.Status === "Error");
+
 function PendingList(props) {
   const nav = useNavigate();
 
@@ -22,7 +33,7 @@ function PendingList(props) {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const delay = (ms) => new Promise((res) => setTimeout(res, ms));
+  // const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
   const [open1, setOpen1] = useState(false);
   const handleOpen1 = () => setOpen1(true);
@@ -35,7 +46,12 @@ function PendingList(props) {
   const [secondTable, setSecondTable] = useState([]);
   const [secondTableRow, setSecondTableRow] = useState({});
   const [selectSecondAll, setSelectSecondAll] = useState(false);
-  const [rowValResize, setRowValResize] = useState({});
+  // const [rowValResize, setRowValResize] = useState({});
+  const [rowValResize, setRowValResize] = useState({
+    ReminderPara1: 0,
+    ReminderPara2: 0,
+    location: "",
+  });
   const [treeData, setTreeData] = useState([]);
   let [selectedSecondTableRows, setSelectedSecondTableRows] = useState([]);
   const [secondTableSelectIndex, setSecondTableSelectIndex] = useState([]);
@@ -78,7 +94,7 @@ function PendingList(props) {
     });
   };
 
-  delay(1000);
+  // delay(1000);
 
   useEffect(() => {
     fetchData();
@@ -183,7 +199,7 @@ function PendingList(props) {
       formatter: (celContent, row) => (
         <div className="checkbox">
           <lable>
-            <input type="checkbox" checked={row.Used == 1 ? true : false} />
+            <input type="checkbox" checked={isSet(row.Used)} readOnly />
           </lable>
         </div>
       ),
@@ -195,7 +211,7 @@ function PendingList(props) {
       formatter: (celContent, row) => (
         <div className="checkbox">
           <lable>
-            <input type="checkbox" checked={row.Rejected == 1 ? true : false} />
+            <input type="checkbox" checked={isSet(row.Rejected)} readOnly />
           </lable>
         </div>
       ),
@@ -213,6 +229,16 @@ function PendingList(props) {
       sort: true,
     },
   ];
+
+  useEffect(() => {
+    if (secondTableRow) {
+      setRowValResize({
+        ReminderPara1: (secondTableRow.RemPara1 || 0) - 10,
+        ReminderPara2: (secondTableRow.RemPara2 || 0) - 10,
+        location: "",
+      });
+    }
+  }, [secondTableRow]);
 
   const selectRow1 = {
     mode: "radio",
@@ -263,10 +289,10 @@ function PendingList(props) {
         setSelectedSecondTableRows(
           selectedSecondTableRows.filter((obj) => {
             return obj.NcPgmMtrlId !== row.NcPgmMtrlId;
-          })
+          }),
         );
         setSecondTableSelectIndex(
-          secondTableSelectIndex.filter((item) => item != row.NcPgmMtrlId)
+          secondTableSelectIndex.filter((item) => item != row.NcPgmMtrlId),
         );
       }
     },
@@ -301,55 +327,19 @@ function PendingList(props) {
     }
   };
 
-  // function tableRefresh() {
-  //   setLoading(true);
-  //   if (filteredMachine) {
-  //     getRequest(endpoints.getFirstTableShopFloorReturn, (data) => {
-  //       const filteredData = data.filter(
-  //         (obj) => obj.Machine === filteredMachine
-  //       );
-  //       setFirstTable(filteredData);
-  //       setFirstTableAll(data);
-  //     });
-  //   } else {
-  //     // If no machine is selected, set the first table to the entire data
-  //     getRequest(endpoints.getFirstTableShopFloorReturn, (data) => {
-  //       setFirstTable(data);
-  //       setFirstTableAll(data);
-  //     });
-  //   }
-
-  //   //reset second table data
-  //   let row = firstRowSelected;
-  //   setSelectedSecondTableRows([]);
-  //   let url1 = endpoints.getSecondTableShopFloorReturn + "?id=" + row.IssueID;
-  //   getRequest(url1, (data) => {
-  //     data.forEach((sheet) => {
-  //       if (sheet.NCPara1 <= sheet.Para1 && sheet.NCPara2 <= sheet.Para2) {
-  //         sheet.RemPara1 = sheet.Para1 - sheet.NCPara1;
-  //         sheet.RemPara2 = sheet.Para2 - sheet.NCPara2;
-  //       } else if (
-  //         sheet.NCPara2 <= sheet.Para1 &&
-  //         sheet.NCPara1 <= sheet.Para2
-  //       ) {
-  //         sheet.RemPara1 = sheet.Para1 - sheet.NCPara2;
-  //         sheet.RemPara2 = sheet.Para2 - sheet.NCPara1;
-  //       }
-  //     });
-
-  //     setSecondTable(data);
-  //     setLoading(false);
-  //   });
-  // }
-
   function tableRefresh() {
     setLoading(true);
 
+    setSecondTable([]);
+    setSelectedSecondTableRows([]);
+    setSecondTableSelectIndex([]);
+
     // ---- First Table ----
-    if (filteredMachine) {
+    // "Machine" is the top of the tree and means all machines
+    if (filteredMachine && filteredMachine !== "Machine") {
       getRequest(endpoints.getFirstTableShopFloorReturn, (data) => {
         const filteredData = data.filter(
-          (obj) => obj.Machine === filteredMachine
+          (obj) => obj.Machine === filteredMachine,
         );
         setFirstTable(filteredData);
         setFirstTableAll(data);
@@ -419,78 +409,65 @@ function PendingList(props) {
           let totwt = 0;
           totwt = getWeight(
             data,
-            parseFloat(secondTableRow.Para1),
-            parseFloat(secondTableRow.Para2),
-            parseFloat(0)
+            parseFloat(rowValResize.ReminderPara1),
+            parseFloat(rowValResize.ReminderPara2),
+            parseFloat(0),
           );
 
-          totwt = Math.round(0.000001 * totwt, 2);
+          // totwt = Math.round(0.000001 * totwt, 2);
+          totwt = Number((0.000001 * totwt).toFixed(3));
 
+          const calls = [];
           for (let i = 0; i < selectedSecondTableRows.length; i++) {
-            if (selectedSecondTableRows[i].Rejected === 1) {
-              //return the sheet
-              let paraData1 = {
-                id: selectedSecondTableRows[i].IssueID,
-              };
-              postRequest(
-                endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
-                paraData1,
-                (data) => {}
-              );
-
-              //Set issued less by one
-              let paraData2 = {
-                Id: selectedSecondTableRows[i].NcID,
-                Qty: 1,
-              };
-              postRequest(
-                endpoints.updateQtyAllotedncprograms,
-                paraData2,
-                (data) => {}
+            const row = selectedSecondTableRows[i];
+            if (isSet(row.Used) || isSet(row.Rejected)) {
+              // count this piece as returned against its issue voucher
+              calls.push(
+                post(
+                  endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
+                  { id: row.IssueID },
+                ),
               );
             }
-            if (selectedSecondTableRows[i].Used === 1) {
-              //return the sheet
-              let paraData1 = {
-                id: selectedSecondTableRows[i].IssueID,
-              };
-              postRequest(
-                endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
-                paraData1,
-                (data) => {}
+            if (isSet(row.Rejected)) {
+              // rejected piece: program issued quantity less by one
+              calls.push(
+                post(endpoints.updateQtyAllotedncprograms, {
+                  Id: row.NcID,
+                  Qty: 1,
+                }),
               );
             }
 
             //update stock list
-            let paraData3 = {
-              DynamicPara1: secondTableRow.Para1,
-              DynamicPara2: secondTableRow.Para2,
-              // LocationNo: secondTableRow.location,
-              LocationNo: rowValResize.location,
-              Weight: totwt,
-              MtrlStockID: selectedSecondTableRows[i].ShapeMtrlID,
-            };
-
-            postRequest(
-              endpoints.updateMtrlStockLock1,
-              paraData3,
-              (data) => {}
+            calls.push(
+              post(endpoints.updateMtrlStockLock1, {
+                DynamicPara1: rowValResize.ReminderPara1,
+                DynamicPara2: rowValResize.ReminderPara2,
+                LocationNo: rowValResize.location,
+                Weight: totwt,
+                MtrlStockID: row.ShapeMtrlID,
+              }),
             );
 
             //updatencprogrammtrlallotmentlistReturnStock
-            let paraData4 = {
-              id: selectedSecondTableRows[i].NcPgmMtrlId,
-            };
-            postRequest(
-              endpoints.updatencprogrammtrlallotmentlistReturnStock,
-              paraData4,
-              (data) => {}
+            calls.push(
+              post(endpoints.updatencprogrammtrlallotmentlistReturnStock, {
+                id: row.NcPgmMtrlId,
+              }),
             );
+          }
 
-            tableRefresh();
+          // refresh only after every update has finished
+          const results = await Promise.all(calls);
+          setSecondTable([]);
+          tableRefresh();
+          if (failed(results)) {
+            toast.error("Some updates failed. Check the backend log.");
+          } else {
+            toast.success("Return to Stock Completed");
           }
         });
-        toast.success("Return to Stock Completed");
       }
     }
   };
@@ -509,12 +486,12 @@ function PendingList(props) {
 
     // Get the part of the ShapeMtrlID from the first row
     const firstShapeMtrlIDPart = extractMtrlIDPart(
-      selectedSecondTableRows[0].ShapeMtrlID
+      selectedSecondTableRows[0].ShapeMtrlID,
     );
 
     // Check if all ShapeMtrlID parts are the same
     const allSameMtrlIDPart = selectedSecondTableRows.every(
-      (row) => extractMtrlIDPart(row.ShapeMtrlID) === firstShapeMtrlIDPart
+      (row) => extractMtrlIDPart(row.ShapeMtrlID) === firstShapeMtrlIDPart,
     );
 
     if (!allSameMtrlIDPart) {
@@ -527,63 +504,55 @@ function PendingList(props) {
   // Return As Scrap
   const scrapModal = (data) => {
     if (Object.keys(data).length !== 0) {
+      const calls = [];
       for (let i = 0; i < selectedSecondTableRows.length; i++) {
-        if (selectedSecondTableRows[i].Rejected === 1) {
-          //return the sheet
-          let paraData1 = {
-            id: selectedSecondTableRows[i].IssueID,
-          };
-          postRequest(
-            endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
-            paraData1,
-            (data) => {}
-          );
-
-          //Set issued less by one
-          let paraData2 = {
-            Id: selectedSecondTableRows[i].NcID,
-            Qty: 1,
-          };
-          postRequest(
-            endpoints.updateQtyAllotedncprograms,
-            paraData2,
-            (data) => {}
+        const row = selectedSecondTableRows[i];
+        if (isSet(row.Used) || isSet(row.Rejected)) {
+          // count this piece as returned against its issue voucher
+          calls.push(
+            post(
+              endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
+              { id: row.IssueID },
+            ),
           );
         }
-        if (selectedSecondTableRows[i].Used === 1) {
-          //return the sheet
-          let paraData1 = {
-            id: selectedSecondTableRows[i].IssueID,
-          };
-          postRequest(
-            endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
-            paraData1,
-            (data) => {}
+        if (isSet(row.Rejected)) {
+          // rejected piece: program issued quantity less by one
+          calls.push(
+            post(endpoints.updateQtyAllotedncprograms, {
+              Id: row.NcID,
+              Qty: 1,
+            }),
           );
         }
 
         //update stock list
-        let paraData3 = {
-          ScrapWeight: data.scrapWeight,
-          LocationNo: data.location,
-          MtrlStockID: selectedSecondTableRows[i].ShapeMtrlID,
-        };
-
-        postRequest(endpoints.updateMtrlStockLock2, paraData3, (data) => {});
-
-        //updatencprogrammtrlallotmentlistReturnStock
-        let paraData4 = {
-          id: selectedSecondTableRows[i].NcPgmMtrlId,
-        };
-        postRequest(
-          endpoints.updatencprogrammtrlallotmentlistReturnStock,
-          paraData4,
-          (data) => {}
+        calls.push(
+          post(endpoints.updateMtrlStockLock2, {
+            ScrapWeight: data.scrapWeight,
+            LocationNo: data.location,
+            MtrlStockID: row.ShapeMtrlID,
+          }),
         );
 
-        tableRefresh();
+        //updatencprogrammtrlallotmentlistReturnStock
+        calls.push(
+          post(endpoints.updatencprogrammtrlallotmentlistReturnStock, {
+            id: row.NcPgmMtrlId,
+          }),
+        );
       }
-      toast.success("Return as Scrap Completed");
+
+      // refresh only after every update has finished
+      Promise.all(calls).then((results) => {
+        setSecondTable([]);
+        tableRefresh();
+        if (failed(results)) {
+          toast.error("Some updates failed. Check the backend log.");
+        } else {
+          toast.success("Return as Scrap Completed");
+        }
+      });
     } else {
     }
   };
@@ -658,7 +627,7 @@ function PendingList(props) {
                     row.Para1 <= 0 ||
                     row.Para2 <= 0 ||
                     row.Para1 < 10 ||
-                    row.Para2 < 10
+                    row.Para2 < 10,
                 )
               ) {
                 toast.error("Selected materials cannot be split.");

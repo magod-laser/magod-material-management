@@ -39,7 +39,7 @@ shopfloorMaterialIssueRegisterRouter.post(
                 QtyIssued,
                 QtyReturned,
                 Ncid,
-              }
+              },
             );
             return res
               .status(500)
@@ -56,11 +56,11 @@ shopfloorMaterialIssueRegisterRouter.post(
               QtyIssued,
               QtyReturned,
               Ncid,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -74,11 +74,11 @@ shopfloorMaterialIssueRegisterRouter.post(
           QtyIssued,
           QtyReturned,
           Ncid,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Increment QtyReturned by 1 for a shopfloor material issue register record
@@ -93,7 +93,7 @@ shopfloorMaterialIssueRegisterRouter.post(
         endpoint: "/updateShopfloorMaterialIssueRegisterQtyReturnedAddOne",
         method: req.method,
         IssueID: id,
-      }
+      },
     );
 
     try {
@@ -111,7 +111,7 @@ shopfloorMaterialIssueRegisterRouter.post(
                 endpoint:
                   "/updateShopfloorMaterialIssueRegisterQtyReturnedAddOne",
                 IssueID: id,
-              }
+              },
             );
             return res
               .status(500)
@@ -124,7 +124,7 @@ shopfloorMaterialIssueRegisterRouter.post(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error updating QtyReturned", error, {
@@ -133,7 +133,7 @@ shopfloorMaterialIssueRegisterRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 module.exports = shopfloorMaterialIssueRegisterRouter;

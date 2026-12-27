@@ -19,8 +19,9 @@ function DailyReport() {
   const nav = useNavigate();
 
   const newDate = new Date();
-  const dateee = newDate.getDate();
-  const monthhh = newDate.getMonth();
+  const dateee = String(newDate.getDate()).padStart(2, "0");
+  // A date input needs two digits, for example 2027-01-05
+  const monthhh = String(newDate.getMonth() + 1).padStart(2, "0");
   const yearrr = newDate.getFullYear();
   const delay = (ms) => new Promise((res) => setTimeout(res, ms));
   const [firstTab, setFirstTab] = useState([]);
@@ -31,9 +32,7 @@ function DailyReport() {
 
   const [receiptReportPrint, setReceiptReportPrint] = useState(false);
   const [invoiceDispatchPrint, setInvoiceDispatchPrint] = useState(false);
-  const [dateVal, setDateVal] = useState(
-    yearrr + "-" + (monthhh + 1) + "-" + dateee
-  );
+  const [dateVal, setDateVal] = useState(yearrr + "-" + monthhh + "-" + dateee);
   const [totqty, settotqty] = useState(0);
   const [totalweight, settotalweight] = useState(0);
 
@@ -106,7 +105,7 @@ function DailyReport() {
         } else {
           toast.error("Uncaught Error");
         }
-      }
+      },
     );
   };
 
@@ -292,7 +291,7 @@ function DailyReport() {
           totqty={totqty}
           totalweight={totalweight}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
@@ -325,7 +324,7 @@ function DailyReport() {
           tableData={fullTable}
           date={dateVal}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
@@ -378,7 +377,7 @@ function DailyReport() {
                 type="date"
                 name="date"
                 onChange={InputEvent}
-                defaultValue={`${yearrr}-${monthhh + 1}-${dateee}`}
+                defaultValue={`${yearrr}-${monthhh}-${dateee}`}
               />
             </div>
           </div>

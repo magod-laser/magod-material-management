@@ -35,7 +35,7 @@ shopFloorAllotmentRouter.get(
             {
               endpoint: "/getShopFloorAllotmentPartFirstTable",
               Ncid: id,
-            }
+            },
           );
           return res
             .status(500)
@@ -48,7 +48,7 @@ shopFloorAllotmentRouter.get(
             endpoint: "/getShopFloorAllotmentPartFirstTable",
             Ncid: id,
             recordsFetched: data?.length || 0,
-          }
+          },
         );
 
         res.send(data || []);
@@ -60,11 +60,11 @@ shopFloorAllotmentRouter.get(
         {
           endpoint: "/getShopFloorAllotmentPartFirstTable",
           Ncid: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch available quantity for shop floor allotment part by CustBOM_Id
@@ -96,7 +96,7 @@ shopFloorAllotmentRouter.get(
               {
                 endpoint: "/getShopFloorAllotmentPartFirstTableQtyAvl",
                 id,
-              }
+              },
             );
             return res
               .status(500)
@@ -109,10 +109,10 @@ shopFloorAllotmentRouter.get(
               endpoint: "/getShopFloorAllotmentPartFirstTableQtyAvl",
               id,
               records: data.length,
-            }
+            },
           );
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -121,11 +121,11 @@ shopFloorAllotmentRouter.get(
         {
           endpoint: "/getShopFloorAllotmentPartFirstTableQtyAvl",
           id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch material part receipt details for second table by CustBOM IDs (old query style)
@@ -185,11 +185,11 @@ shopFloorAllotmentRouter.get(
         {
           endpoint: "/getShopFloorAllotmentPartSecondTableIds",
           CustBOM_Ids: bomids,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = shopFloorAllotmentRouter;

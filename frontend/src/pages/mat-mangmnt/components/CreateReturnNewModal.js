@@ -14,7 +14,7 @@ function CreateReturnNewModal(props) {
         "/MaterialManagement/Return/CustomerJobWork/OutwardMaterialIssueVoucher",
         {
           state: { selectData },
-        }
+        },
       );
     }
     if (props.srlMaterialType === "part") {
@@ -25,7 +25,7 @@ function CreateReturnNewModal(props) {
         "/MaterialManagement/Return/CustomerJobWork/OutwardPartIssueVoucher",
         {
           state: { selectData },
-        }
+        },
       );
     }
     setShow(false);

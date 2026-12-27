@@ -3,7 +3,6 @@ import Table from "react-bootstrap/Table";
 import { FaArrowUp } from "react-icons/fa";
 
 export default function FirstTable(props) {
-  
   function removeMtrlThirdTable(rowData) {
     const newArray = props.thirdTableData.filter(
       (obj) =>
@@ -11,18 +10,15 @@ export default function FirstTable(props) {
         obj.Mtrl_Code != rowData.Mtrl_Code ||
         obj.DynamicPara1 != rowData.DynamicPara1 ||
         obj.DynamicPara2 != rowData.DynamicPara2 ||
-        obj.Scrap != rowData.Scrap
+        obj.Scrap != rowData.Scrap,
     );
 
     return newArray;
-   
   }
 
   const firstTableCheckBoxClickFunc = (rowData, k) => {
-   
     let respArr = removeMtrlThirdTable(rowData);
     let issueChecked = document.getElementById(`checkBoxFirstTable${k}`);
-
 
     if (issueChecked.checked) {
       const newArray = props.allData.filter(
@@ -31,9 +27,8 @@ export default function FirstTable(props) {
           obj.Mtrl_Code === rowData.Mtrl_Code &&
           obj.DynamicPara1 === rowData.DynamicPara1 &&
           obj.DynamicPara2 === rowData.DynamicPara2 &&
-          obj.Scrap === rowData.Scrap
+          obj.Scrap === rowData.Scrap,
       );
-
 
       for (let i = 0; i < newArray.length; i++) {
         const element = newArray[i];
@@ -48,12 +43,11 @@ export default function FirstTable(props) {
           obj.Mtrl_Code != rowData.Mtrl_Code ||
           obj.DynamicPara1 != rowData.DynamicPara1 ||
           obj.DynamicPara2 != rowData.DynamicPara2 ||
-          obj.Scrap != rowData.Scrap
+          obj.Scrap != rowData.Scrap,
       );
 
       props.setThirdTableData(newArray);
     }
-    
   };
 
   const sortedData = () => {
@@ -65,7 +59,6 @@ export default function FirstTable(props) {
           !parseFloat(a[props.sortConfigFirst.key]) ||
           !parseFloat(b[props.sortConfigFirst.key])
         ) {
-         
           if (a[props.sortConfigFirst.key] < b[props.sortConfigFirst.key]) {
             return props.sortConfigFirst.direction === "asc" ? -1 : 1;
           }
@@ -74,7 +67,6 @@ export default function FirstTable(props) {
           }
           return 0;
         } else {
-         
           if (
             parseFloat(a[props.sortConfigFirst.key]) <
             parseFloat(b[props.sortConfigFirst.key])

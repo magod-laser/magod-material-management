@@ -32,7 +32,7 @@ shopFloorReturnRouter.get("/getFirstMainTable", async (req, res, next) => {
             err,
             {
               endpoint: "/getFirstMainTable",
-            }
+            },
           );
           return res
             .status(500)
@@ -45,7 +45,7 @@ shopFloorReturnRouter.get("/getFirstMainTable", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching first main table", error, {
@@ -90,7 +90,7 @@ shopFloorReturnRouter.get("/getSecondMainTable", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching second main table", error, {

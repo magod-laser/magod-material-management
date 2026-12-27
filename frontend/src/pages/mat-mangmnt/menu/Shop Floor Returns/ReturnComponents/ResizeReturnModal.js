@@ -1,12 +1,28 @@
 import { useState, useEffect } from "react";
 import Table from "react-bootstrap/Table";
-import { getWeight } from "../../../../../utils";
+import {
+  getWeight,
+  preventNumScroll,
+  preventArrowIncrement,
+} from "../../../../../utils";
 import Modal from "react-bootstrap/Modal";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { getRequest, postRequest } from "../../../../api/apiinstance";
 import { endpoints } from "../../../../api/constants";
+
 import SplitMaterialYesNoModal from "../../../components/SplitMaterialYesNoModal";
+
+// Used / Rejected can come from the DB as 1 or -1 (both mean ticked)
+const isSet = (v) => v !== null && v !== undefined && Number(v) !== 0;
+// postRequest as a promise, so every update can finish before the refresh
+const post = (url, body) =>
+  new Promise((resolve) => {
+    postRequest(url, body, resolve).catch(() => resolve(null));
+  });
+// true when an update came back with an error (or no answer at all)
+const failed = (results) =>
+  results.some((r) => r === null || r === undefined || r.Status === "Error");
 
 function ResizeReturnModal({
   isOpen,
@@ -227,7 +243,7 @@ function ResizeReturnModal({
               data,
               parseFloat(tableData[i].DynamicPara1),
               parseFloat(tableData[i].DynamicPara2),
-              parseFloat(0)
+              parseFloat(0),
             );
 
             tableData[i].Weight = Math.round(0.000001 * totwt);
@@ -241,54 +257,41 @@ function ResizeReturnModal({
   const modalYesNoResponse = (msg) => {
     if (msg == "yes") {
       if (type == "return") {
+        const calls = [];
         for (let i = 0; i < secondTableRow?.length; i++) {
-          if (secondTableRow[i].Rejected === 1) {
-            let paraData1 = {
-              id: secondTableRow[i].IssueID,
-            };
-            postRequest(
-              endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
-              paraData1,
-              (data) => {}
-            );
-
-            let paraData2 = {
-              Id: secondTableRow[i].NcID,
-              Qty: 1,
-            };
-            postRequest(
-              endpoints.updateQtyAllotedncprograms,
-              paraData2,
-              (data) => {}
+          const row = secondTableRow[i];
+          if (isSet(row.Used) || isSet(row.Rejected)) {
+            // count this piece as returned against its issue voucher
+            calls.push(
+              post(
+                endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
+                { id: row.IssueID },
+              ),
             );
           }
-          if (secondTableRow[i].Used === 1) {
-            //return the sheet
-            let paraData1 = {
-              id: secondTableRow[i].IssueID,
-            };
-            postRequest(
-              endpoints.updateShopfloorMaterialIssueRegisterQtyReturnedAddOne,
-              paraData1,
-              (data) => {}
+          if (isSet(row.Rejected)) {
+            // rejected piece: program issued quantity less by one
+            calls.push(
+              post(endpoints.updateQtyAllotedncprograms, {
+                Id: row.NcID,
+                Qty: 1,
+              }),
             );
           }
 
           //update stock list
-          let paraData3 = {
-            LocationNo: "ScrapYard",
-            MtrlStockID: secondTableRow[i].ShapeMtrlID,
-          };
-          postRequest(endpoints.updateMtrlStockLock3, paraData3, (data) => {});
+          calls.push(
+            post(endpoints.updateMtrlStockLock3, {
+              LocationNo: "ScrapYard",
+              MtrlStockID: row.ShapeMtrlID,
+            }),
+          );
 
           //updatencprogrammtrlallotmentlistReturnStock
-          let paraData4 = {
-            id: secondTableRow[i].NcPgmMtrlId,
-          };
-          postRequest(
-            endpoints.updatencprogrammtrlallotmentlistReturnStock,
-            paraData4,
-            (data) => {}
+          calls.push(
+            post(endpoints.updatencprogrammtrlallotmentlistReturnStock, {
+              id: row.NcPgmMtrlId,
+            }),
           );
         }
 
@@ -303,10 +306,17 @@ function ResizeReturnModal({
             MtrlStockID: secondTableRow[0].ShapeMtrlID + "/P" + (i + 1),
             MtrlStockIDNew: secondTableRow[0].ShapeMtrlID,
           };
-          postRequest(endpoints.insertByMtrlStockID, paraData3, (data) => {});
+          calls.push(post(endpoints.insertByMtrlStockID, paraData3));
         }
-        tableRefresh();
-        toast.success("Spliting done Successfully");
+        // refresh only after every update has finished
+        Promise.all(calls).then((results) => {
+          tableRefresh();
+          if (failed(results)) {
+            toast.error("Some updates failed. Check the backend log.");
+          } else {
+            toast.success("Spliting done Successfully");
+          }
+        });
 
         setTableData([]);
         setSelectedTableRow([]);
@@ -365,7 +375,7 @@ function ResizeReturnModal({
                   (data) => {
                     if (data.affectedRows > 0) {
                     }
-                  }
+                  },
                 );
               } else {
                 toast.error("unaught error");
@@ -394,6 +404,9 @@ function ResizeReturnModal({
       }
     }
   };
+
+  const blockInvalidChar = (e) =>
+    ["e", "E", "+", "-"].includes(e.key) && e.preventDefault();
 
   return (
     <>
@@ -514,7 +527,7 @@ function ResizeReturnModal({
                       }}
                       className={
                         selectedTableRow?.some(
-                          (el) => parseInt(el.SrlNo) === parseInt(key + 1)
+                          (el) => parseInt(el.SrlNo) === parseInt(key + 1),
                         )
                           ? "rowSelectedClass"
                           : ""
@@ -586,6 +599,11 @@ function ResizeReturnModal({
                         onChange={changeHandler}
                         value={inputData.DynamicPara1}
                         onBlur={focusOutEvent}
+                        onWheel={preventNumScroll}
+                        onKeyDown={(e) => {
+                          blockInvalidChar(e);
+                          preventArrowIncrement(e);
+                        }}
                       />
                     </div>
                   </div>
@@ -605,6 +623,11 @@ function ResizeReturnModal({
                         value={inputData.DynamicPara2}
                         onBlur={focusOutEvent}
                         disabled={!isPara2Enabled}
+                        onWheel={preventNumScroll}
+                        onKeyDown={(e) => {
+                          blockInvalidChar(e);
+                          preventArrowIncrement(e);
+                        }}
                       />
                     </div>
                   </div>
@@ -623,6 +646,11 @@ function ResizeReturnModal({
                         onChange={changeHandler}
                         value={inputData.InStock}
                         disabled={!quantityEnabled}
+                        onWheel={preventNumScroll}
+                        onKeyDown={(e) => {
+                          blockInvalidChar(e);
+                          preventArrowIncrement(e);
+                        }}
                       />
                     </div>
                   </div>

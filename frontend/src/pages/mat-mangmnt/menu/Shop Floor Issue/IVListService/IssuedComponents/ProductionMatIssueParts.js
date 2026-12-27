@@ -29,7 +29,7 @@ function ProductionMatIssueParts() {
   const [PDFData, setPDFData] = useState({});
 
   const [modalMessage, setModalMessage] = useState(
-    "By cancelling this Issue Voucher the material stock will revert to Receipt Voucher. Continue?"
+    "By cancelling this Issue Voucher the material stock will revert to Receipt Voucher. Continue?",
   );
 
   let [formHeader, setFormHeader] = useState({
@@ -53,6 +53,9 @@ function ProductionMatIssueParts() {
     Status: "",
     TaskNo: "",
   });
+
+  const fromType = location.state?.type;
+  const formType = location.state?.formType;
 
   const fetchData = async () => {
     let url =
@@ -145,7 +148,7 @@ function ProductionMatIssueParts() {
         postRequest(
           endpoints.updateQtyIssuedPartReceiptDetails,
           update1,
-          (data) => {}
+          (data) => {},
         );
 
         //shopfloorbomissuedetails set qtyreturn = qtyissue
@@ -155,7 +158,7 @@ function ProductionMatIssueParts() {
         postRequest(
           endpoints.updateQtyReturnedShopfloorBOMIssueDetails,
           update2,
-          (data) => {}
+          (data) => {},
         );
       }
 
@@ -176,7 +179,7 @@ function ProductionMatIssueParts() {
         update4,
         (data) => {
           setFormHeader({ ...formHeader, Status: "Cancelled" });
-        }
+        },
       );
 
       toast.success("Issue Voucher Cancelled");
@@ -200,7 +203,7 @@ function ProductionMatIssueParts() {
     }
     if (flag == 1) {
       toast.error(
-        "Cannot Accept Partial Return, Use Issued Quantity before returning"
+        "Cannot Accept Partial Return, Use Issued Quantity before returning",
       );
     } else {
       setShow2(true);
@@ -215,17 +218,43 @@ function ProductionMatIssueParts() {
     });
   }
 
+  const taskNo = formHeader?.TaskNo ?? "";
+  const parts = taskNo.split(" ");
+  // Get order number
+  const orderNum = parts[0];
+  // Get schedule number (first + second part)
+  const schNo = parts.slice(0, 2).join(" ");
+
   const savePdfToServer = async () => {
     try {
-      const adjustment = "IVListPart";
-      await axios.post(endpoints.pdfServer, { adjustment });
+      const orderNo = orderNum;
+      const ordSchNo = schNo;
+
+      let baseName = "";
+
+      if (fromType === "issued") {
+        baseName = "IVListIssued";
+      } else if (fromType === "closed") {
+        baseName = "IVListClosed";
+      } else if (formType === "Parts") {
+        baseName = "PartsIssueVoucher";
+      }
+
+      const adjustment = `${baseName} ${ordSchNo}`;
+
+      await axios.post(endpoints.pdfServer, {
+        adjustment,
+        WO: "WO",
+        OrderNo: orderNo,
+        SchNo: ordSchNo,
+      });
 
       const blob = await pdf(
         <PrintIVListServicePartTable
           formHeader={formHeader}
           tableData={tableData}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {
@@ -278,6 +307,8 @@ function ProductionMatIssueParts() {
         formHeader={formHeader}
         tableData={tableData}
         setIsPrintModalOpen={setIsPrintModalOpen}
+        fromType={fromType}
+        formType={formType}
       />
 
       <h4 className="title">Production Material Issue :Parts</h4>
@@ -424,7 +455,21 @@ function ProductionMatIssueParts() {
               className="button-style "
               id="btnclose"
               type="submit"
-              onClick={() => nav("/MaterialManagement")}
+              onClick={() => {
+                if (formType) {
+                  nav(
+                    formType === "Parts"
+                      ? "/MaterialManagement/ShopFloorIssue/Service/Parts"
+                      : "/MaterialManagement",
+                  );
+                } else if (fromType) {
+                  nav(
+                    fromType === "closed"
+                      ? "/MaterialManagement/ShopFloorIssue/IVListService/Closed"
+                      : "/MaterialManagement/ShopFloorIssue/IVListService/Issued",
+                  );
+                }
+              }}
             >
               Close
             </button>{" "}

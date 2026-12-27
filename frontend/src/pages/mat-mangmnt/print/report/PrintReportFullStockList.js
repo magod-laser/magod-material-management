@@ -28,7 +28,7 @@ function PrintReportFullStockList(props) {
           fullStockTable={props.fullStockTable}
           fullStockScrapTable={props.fullStockScrapTable}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

@@ -25,14 +25,14 @@ function ReturnCancelIVModal(props) {
         postRequest(
           endpoints.updateQtyReturnedPartReceiptDetails,
           updateQtyReturn,
-          async (data) => {}
+          async (data) => {},
         );
 
         //update status cancel
         postRequest(
           endpoints.updateStatusCancel,
           IVDetails,
-          async (data) => {}
+          async (data) => {},
         );
       }
     } else {
@@ -44,7 +44,7 @@ function ReturnCancelIVModal(props) {
           postRequest(
             endpoints.deleteByIVNOMaterialReturnDetails,
             IVDetails,
-            async (data) => {}
+            async (data) => {},
           );
 
           //update Iv null
@@ -54,7 +54,7 @@ function ReturnCancelIVModal(props) {
           postRequest(
             endpoints.updateStatusCancel,
             IVDetails,
-            async (data) => {}
+            async (data) => {},
           );
         } else {
           //toast.error("Record Not Inserted");

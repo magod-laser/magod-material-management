@@ -26,21 +26,21 @@ function MaterialStockList() {
       `${endpoints.getMaterialStockList1}Cust_Code=${value}`,
       (data1) => {
         setGrid1(data1);
-      }
+      },
     );
 
     await getRequest(
       `${endpoints.getMaterialStockList2}Cust_Code=${value}`,
       (data2) => {
         setGrid2(data2);
-      }
+      },
     );
 
     await getRequest(
       `${endpoints.getMaterialStockList3}Cust_Code=${value}`,
       (data3) => {
         setGrid3(data3);
-      }
+      },
     );
   };
 

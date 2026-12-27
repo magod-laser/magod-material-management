@@ -54,7 +54,7 @@ let createFolder = async (SrlType, qno, month, callback) => {
                 if (!exist) {
                   await fs.mkdirSync(folderBase + `/QtnDwg/${month}/${qno}`);
                 }
-              }
+              },
             );
           });
         });

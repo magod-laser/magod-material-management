@@ -139,11 +139,11 @@ mtrlIssueDetailsRouter.get(
         {
           endpoint: "/getmtrlIssueDetailsByIVID",
           IV_Id: id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = mtrlIssueDetailsRouter;

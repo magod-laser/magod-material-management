@@ -53,7 +53,7 @@ function CreateDCYesNoModal(props) {
           " Dt " +
           formatDate(
             new Date(props.formHeader.IV_Date.toString().substring(0, 10)),
-            7
+            7,
           ),
         Total_Wt: props.formHeader.TotalWeight,
         ScarpWt: 0,
@@ -64,10 +64,10 @@ function CreateDCYesNoModal(props) {
           formatDate(
             new Date(
               new Date(
-                props.formHeader.IV_Date.toString().substring(0, 10)
-              ).toDateString()
+                props.formHeader.IV_Date.toString().substring(0, 10),
+              ).toDateString(),
             ),
-            7
+            7,
           ),
       };
 
@@ -115,7 +115,7 @@ function CreateDCYesNoModal(props) {
           postRequest(
             endpoints.updateStatusDCNoDCID,
             dcupdatedetails,
-            async (data) => {}
+            async (data) => {},
           );
 
           props.getDCID(dc_id);

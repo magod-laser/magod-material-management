@@ -22,7 +22,7 @@ mtrlPartReceiptDetailsRouter.get(
           errorLogger.error(
             "Error fetching mtrl_part_receipt_details by RvID",
             err,
-            { RvID: id }
+            { RvID: id },
           );
           return next(err);
         }
@@ -37,11 +37,11 @@ mtrlPartReceiptDetailsRouter.get(
       errorLogger.error(
         "Unexpected error in /getPartReceiptDetailsByRvID",
         error,
-        { RvID: req.query.id }
+        { RvID: req.query.id },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Insert material part receipt details
@@ -96,7 +96,7 @@ mtrlPartReceiptDetailsRouter.post(
             {
               endpoint: "/insertPartReceiptDetails",
               rvId,
-            }
+            },
           );
           return res
             .status(500)
@@ -109,7 +109,7 @@ mtrlPartReceiptDetailsRouter.post(
             endpoint: "/insertPartReceiptDetails",
             rvId,
             recordsAffected: data.affectedRows,
-          }
+          },
         );
 
         res.send(data);
@@ -121,11 +121,11 @@ mtrlPartReceiptDetailsRouter.post(
         {
           endpoint: "/insertPartReceiptDetails",
           rvId,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update material part receipt details
@@ -194,11 +194,11 @@ mtrlPartReceiptDetailsRouter.post(
         {
           endpoint: "/updatePartReceiptDetails",
           id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Delete material part receipt details
@@ -225,7 +225,7 @@ mtrlPartReceiptDetailsRouter.post(
             {
               endpoint: "/deletePartReceiptDetails",
               id,
-            }
+            },
           );
           return res
             .status(500)
@@ -247,11 +247,11 @@ mtrlPartReceiptDetailsRouter.post(
         {
           endpoint: "/deletePartReceiptDetails",
           id,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update QtyReturned in material part receipt details
@@ -282,7 +282,7 @@ mtrlPartReceiptDetailsRouter.post(
                 endpoint: "/updateQtyReturnedPartReceiptDetails",
                 Id,
                 QtyReturned,
-              }
+              },
             );
             return res
               .status(500)
@@ -295,21 +295,21 @@ mtrlPartReceiptDetailsRouter.post(
               endpoint: "/updateQtyReturnedPartReceiptDetails",
               Id,
               QtyReturned,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
         "Unexpected error updating QtyReturned for part receipt detail",
         error,
-        { endpoint: "/updateQtyReturnedPartReceiptDetails", Id, QtyReturned }
+        { endpoint: "/updateQtyReturnedPartReceiptDetails", Id, QtyReturned },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Increment QtyReturned in material part receipt details
@@ -325,7 +325,7 @@ mtrlPartReceiptDetailsRouter.post(
         method: req.method,
         Id,
         QtyReturned,
-      }
+      },
     );
 
     try {
@@ -343,7 +343,7 @@ mtrlPartReceiptDetailsRouter.post(
                 endpoint: "/updateQtyReturnedPartReceiptDetails1",
                 Id,
                 QtyReturned,
-              }
+              },
             );
             return res
               .status(500)
@@ -356,21 +356,21 @@ mtrlPartReceiptDetailsRouter.post(
               endpoint: "/updateQtyReturnedPartReceiptDetails1",
               Id,
               QtyReturned,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
         "Unexpected error incrementing QtyReturned for part receipt detail",
         error,
-        { endpoint: "/updateQtyReturnedPartReceiptDetails1", Id, QtyReturned }
+        { endpoint: "/updateQtyReturnedPartReceiptDetails1", Id, QtyReturned },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update quantity issued in part receipt details
@@ -386,7 +386,7 @@ mtrlPartReceiptDetailsRouter.post(
         method: req.method,
         Id,
         Qty,
-      }
+      },
     );
 
     try {
@@ -402,7 +402,7 @@ mtrlPartReceiptDetailsRouter.post(
                 endpoint: "/updateQtyIssuedPartReceiptDetails",
                 Id,
                 Qty,
-              }
+              },
             );
             return res
               .status(500)
@@ -416,7 +416,7 @@ mtrlPartReceiptDetailsRouter.post(
           });
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error("Unexpected error updating quantity issued", error, {
@@ -426,7 +426,7 @@ mtrlPartReceiptDetailsRouter.post(
       });
       next(error);
     }
-  }
+  },
 );
 
 // Increment QtyIssued in material part receipt details
@@ -442,7 +442,7 @@ mtrlPartReceiptDetailsRouter.post(
         method: req.method,
         Id,
         Qty,
-      }
+      },
     );
 
     try {
@@ -456,7 +456,7 @@ mtrlPartReceiptDetailsRouter.post(
             errorLogger.error(
               "Error incrementing QtyIssued for part receipt detail",
               err,
-              { endpoint: "/updateQtyIssuedPartReceiptDetails1", Id, Qty }
+              { endpoint: "/updateQtyIssuedPartReceiptDetails1", Id, Qty },
             );
             return res
               .status(500)
@@ -465,21 +465,21 @@ mtrlPartReceiptDetailsRouter.post(
 
           infoLogger.info(
             "Incremented QtyIssued for part receipt detail successfully",
-            { endpoint: "/updateQtyIssuedPartReceiptDetails1", Id, Qty }
+            { endpoint: "/updateQtyIssuedPartReceiptDetails1", Id, Qty },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
         "Unexpected error incrementing QtyIssued for part receipt detail",
         error,
-        { endpoint: "/updateQtyIssuedPartReceiptDetails1", Id, Qty }
+        { endpoint: "/updateQtyIssuedPartReceiptDetails1", Id, Qty },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update QtyIssued in material part receipt details
@@ -494,7 +494,7 @@ mtrlPartReceiptDetailsRouter.post(
         endpoint: "/updateQtyIssuedPartReceiptDetails2",
         method: req.method,
         payload: { Id, Qty },
-      }
+      },
     );
 
     try {
@@ -516,7 +516,7 @@ mtrlPartReceiptDetailsRouter.post(
             {
               endpoint: "/updateQtyIssuedPartReceiptDetails2",
               payload: { Id, Qty },
-            }
+            },
           );
           return res
             .status(500)
@@ -529,7 +529,7 @@ mtrlPartReceiptDetailsRouter.post(
             endpoint: "/updateQtyIssuedPartReceiptDetails2",
             Id,
             recordsAffected: data?.affectedRows || 0,
-          }
+          },
         );
 
         res.send(data);
@@ -541,11 +541,11 @@ mtrlPartReceiptDetailsRouter.post(
         {
           endpoint: "/updateQtyIssuedPartReceiptDetails2",
           payload: { Id, Qty },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 module.exports = mtrlPartReceiptDetailsRouter;

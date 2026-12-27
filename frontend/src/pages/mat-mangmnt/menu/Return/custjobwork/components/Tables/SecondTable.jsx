@@ -12,7 +12,6 @@ export default function SecondTable(props) {
           !parseFloat(a[props.sortConfigSecond.key]) ||
           !parseFloat(b[props.sortConfigSecond.key])
         ) {
-
           if (a[props.sortConfigSecond.key] < b[props.sortConfigSecond.key]) {
             return props.sortConfigSecond.direction === "asc" ? -1 : 1;
           }
@@ -21,7 +20,6 @@ export default function SecondTable(props) {
           }
           return 0;
         } else {
-        
           if (
             parseFloat(a[props.sortConfigSecond.key]) <
             parseFloat(b[props.sortConfigSecond.key])
@@ -113,9 +111,9 @@ export default function SecondTable(props) {
           {sortedData().map((val, key) => (
             <tr
               onClick={() => props.selectRowSecondFun(val)}
-              className={            
+              className={
                 props.thirdTableData.some(
-                  (el) => el.MtrlStockID === val.MtrlStockID
+                  (el) => el.MtrlStockID === val.MtrlStockID,
                 )
                   ? "rowSelectedClass"
                   : ""

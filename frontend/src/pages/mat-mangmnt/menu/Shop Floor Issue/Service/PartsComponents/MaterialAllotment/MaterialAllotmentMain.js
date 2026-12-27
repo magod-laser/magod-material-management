@@ -5,6 +5,10 @@ import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { formatDate } from "../../../../../../../utils";
 import { HashLoader } from "react-spinners";
+import {
+  preventNumScroll,
+  preventArrowIncrement,
+} from "../../../../../../../utils";
 
 const {
   getRequest,
@@ -17,13 +21,15 @@ function MaterialAllotmentMain() {
   const location = useLocation();
   const nav = useNavigate();
 
+  const formType = location.state?.formType;
+
   const delay = (ms) => new Promise((res) => setTimeout(res, ms));
   const [formHeader, setFormHeader] = useState({});
   const [firstTable, setFirstTable] = useState([]);
   const [secondTable, setSecondTable] = useState([]);
   const [custBOMId, setCustBOMId] = useState([]);
   const [row2, setRow2] = useState(
-    secondTable.length > 0 ? secondTable[0] : {}
+    secondTable.length > 0 ? secondTable[0] : {},
   );
 
   const [selectedCell, setSelectedCell] = useState(null);
@@ -95,7 +101,7 @@ function MaterialAllotmentMain() {
       for (let i = 0; i < data.length; i++) {
         if (data[i].QtyAvailable === 0) {
           toast.warning(
-            "There is no material to allot for this program. Check if you have added the material to customer stock?"
+            "There is no material to allot for this program. Check if you have added the material to customer stock?",
           );
           break;
         }
@@ -146,12 +152,12 @@ function MaterialAllotmentMain() {
         if (
           Math.floor(
             parseInt(firstTable[key].QtyAvailable) /
-              parseInt(firstTable[key].QtyPerAssy)
+              parseInt(firstTable[key].QtyPerAssy),
           ) < parseInt(setQtyAvailable)
         ) {
           setQtyAvailable = Math.floor(
             parseInt(firstTable[key].QtyAvailable) /
-              parseInt(firstTable[key].QtyPerAssy)
+              parseInt(firstTable[key].QtyPerAssy),
           );
         }
       }
@@ -161,7 +167,7 @@ function MaterialAllotmentMain() {
           "Sets Required : " +
             issuenowval +
             " Sets Available : " +
-            setQtyAvailable
+            setQtyAvailable,
         );
       } else {
         const updatedFirstTable = firstTable.map((obj1) => {
@@ -177,7 +183,7 @@ function MaterialAllotmentMain() {
 
               let issueNowForThisRow = Math.min(
                 remainingIssueNow,
-                availableForIssue
+                availableForIssue,
               );
 
               obj2.issueNow = issueNowForThisRow;
@@ -220,19 +226,19 @@ function MaterialAllotmentMain() {
     for (const key in sumByCustBOM) {
       const sumIssueNow = sumByCustBOM[key];
       const firstTableEntry = firstTable.find(
-        (item) => item.CustBOM_Id === parseInt(key)
+        (item) => item.CustBOM_Id === parseInt(key),
       );
 
       if (firstTableEntry && sumIssueNow !== firstTableEntry.issueNow) {
         toast.error(
-          `Issue Quantity Mismatch ${firstTableEntry.PartId} Required: ${firstTableEntry.issueNow} Issuing: ${sumIssueNow}`
+          `Issue Quantity Mismatch ${firstTableEntry.PartId} Required: ${firstTableEntry.issueNow} Issuing: ${sumIssueNow}`,
         );
         return;
       }
     }
 
     const hasZeroQtyAvailable = firstTable.some(
-      (item) => item.QtyAvailable === 0
+      (item) => item.QtyAvailable === 0,
     );
 
     if (hasZeroQtyAvailable) {
@@ -242,7 +248,7 @@ function MaterialAllotmentMain() {
 
     for (const secondTableRow of secondTable) {
       const firstTableEntry = firstTable.find(
-        (item) => item.CustBOM_Id === secondTableRow.CustBOM_Id
+        (item) => item.CustBOM_Id === secondTableRow.CustBOM_Id,
       );
 
       if (firstTableEntry) {
@@ -252,7 +258,7 @@ function MaterialAllotmentMain() {
 
         if (issueNowQuantity > acceptedMinusIssued) {
           toast.error(
-            `Parts Not Available RV No ${secondTableRow.RV_No} Part Issue Now: ${firstTableEntry.PartId} Available for Issue: ${acceptedMinusIssued} `
+            `Parts Not Available RV No ${secondTableRow.RV_No} Part Issue Now: ${firstTableEntry.PartId} Available for Issue: ${acceptedMinusIssued} `,
           );
           return;
         }
@@ -275,7 +281,7 @@ function MaterialAllotmentMain() {
       setSelectedFirstTableRow(isSelect ? row : null);
 
       const correspondingRows = secondTable.filter(
-        (secondTableRow) => secondTableRow.CustBOM_Id === row.CustBOM_Id
+        (secondTableRow) => secondTableRow.CustBOM_Id === row.CustBOM_Id,
       );
       setSelectedSecondTableRows(isSelect ? correspondingRows : []);
     },
@@ -358,7 +364,7 @@ function MaterialAllotmentMain() {
                   async (data) => {
                     if (data.affectedRows !== 0) {
                     }
-                  }
+                  },
                 );
               }
 
@@ -373,7 +379,7 @@ function MaterialAllotmentMain() {
                 async (data) => {
                   if (data.affectedRows !== 0) {
                   }
-                }
+                },
               );
             }
           }
@@ -390,7 +396,7 @@ function MaterialAllotmentMain() {
             async (data) => {
               if (data.affectedRows !== 0) {
               }
-            }
+            },
           );
 
           // Update Running Number
@@ -409,10 +415,11 @@ function MaterialAllotmentMain() {
             {
               state: {
                 issueIDVal: data.insertId,
+                formType: location.state?.formType,
               },
-            }
+            },
           );
-        }
+        },
       );
     });
   };
@@ -642,7 +649,11 @@ function MaterialAllotmentMain() {
                   onChange={issuenowchange}
                   value={issuenowval}
                   onBlur={issuenowonblur}
-                  onKeyDown={blockInvalidQtyChar}
+                  onWheel={preventNumScroll}
+                  onKeyDown={(e) => {
+                    blockInvalidQtyChar(e);
+                    preventArrowIncrement(e);
+                  }}
                   disabled={isAnyQtyAvailableZero() || firstTable.length === 0}
                 />
               </div>
@@ -657,7 +668,9 @@ function MaterialAllotmentMain() {
                 className="button-style "
                 id="btnclose"
                 type="submit"
-                onClick={() => nav("/MaterialManagement")}
+                onClick={() =>
+                  nav("/MaterialManagement/ShopFloorIssue/Service/Parts")
+                }
               >
                 Close
               </button>
@@ -854,6 +867,11 @@ function MaterialAllotmentMain() {
                               height: "100%",
                               backgroundColor: "transparent",
                               border: "none",
+                            }}
+                            onWheel={preventNumScroll}
+                            onKeyDown={(e) => {
+                              blockInvalidQtyChar(e);
+                              preventArrowIncrement(e);
                             }}
                           />
                         </td>

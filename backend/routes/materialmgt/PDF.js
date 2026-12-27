@@ -28,7 +28,7 @@ PDFRouter.post("/getPDFData", async (req, res, next) => {
         });
 
         res.send(pdfData);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error fetching PDF data", error, {

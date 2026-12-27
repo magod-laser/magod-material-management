@@ -1,10 +1,7 @@
-
 import Table from "react-bootstrap/Table";
 import { FaArrowUp } from "react-icons/fa";
 
 export default function FirstTable(props) {
-
-
   const sortedData = () => {
     let dataCopy = [...props.firstTableData];
 
@@ -14,7 +11,6 @@ export default function FirstTable(props) {
           !parseFloat(a[props.sortConfigFirst.key]) ||
           !parseFloat(b[props.sortConfigFirst.key])
         ) {
-       
           if (a[props.sortConfigFirst.key] < b[props.sortConfigFirst.key]) {
             return props.sortConfigFirst.direction === "asc" ? -1 : 1;
           }
@@ -23,7 +19,6 @@ export default function FirstTable(props) {
           }
           return 0;
         } else {
-         
           if (
             parseFloat(a[props.sortConfigFirst.key]) <
             parseFloat(b[props.sortConfigFirst.key])
@@ -86,8 +81,8 @@ export default function FirstTable(props) {
                 val.RvID === props.firstTableSelectedRow.RvID
                   ? "rowSelectedClass"
                   : props.thirdTableRVIDs.includes(val.RV_No)
-                  ? "rowSelectedLight"
-                  : ""
+                    ? "rowSelectedLight"
+                    : ""
               }
             >
               <td>{val.RV_No}</td>

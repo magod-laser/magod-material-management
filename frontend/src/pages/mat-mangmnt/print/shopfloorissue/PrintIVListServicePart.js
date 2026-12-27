@@ -14,6 +14,8 @@ function PrintIVListServicePart({
   formHeader,
   tableData,
   setIsPrintModalOpen,
+  fromType,
+  formType,
 }) {
   const [PDFData, setPDFData] = useState({});
   const [logoBase64, setLogoBase64] = useState(null);
@@ -30,17 +32,42 @@ function PrintIVListServicePart({
     });
   }
 
+  const taskNo = formHeader?.TaskNo ?? "";
+  const parts = taskNo.split(" ");
+  // Get order number
+  const orderNum = parts[0];
+  // Get schedule number (first + second part)
+  const schNo = parts.slice(0, 2).join(" ");
+
   const savePdfToServer = async () => {
     try {
-      const adjustment = "IVListPart";
-      await axios.post(endpoints.pdfServer, { adjustment });
+      const orderNo = orderNum;
+      const ordSchNo = schNo;
+      let baseName = "";
+
+      if (fromType === "issued") {
+        baseName = "IVListIssued";
+      } else if (fromType === "closed") {
+        baseName = "IVListClosed";
+      } else if (formType === "Parts") {
+        baseName = "PartsIssueVoucher";
+      }
+
+      const adjustment = `${baseName} ${ordSchNo}`;
+
+      await axios.post(endpoints.pdfServer, {
+        adjustment,
+        WO: "WO",
+        OrderNo: orderNo,
+        SchNo: ordSchNo,
+      });
 
       const blob = await pdf(
         <PrintIVListServicePartTable
           formHeader={formHeader}
           tableData={tableData}
           PDFData={PDFData}
-        />
+        />,
       ).toBlob();
 
       const file = new File([blob], "GeneratedPDF.pdf", {

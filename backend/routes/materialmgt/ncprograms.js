@@ -26,7 +26,7 @@ ncprogramsRouter.post("/updateQtyAllotedncprograms", async (req, res, next) => {
               endpoint: "/updateQtyAllotedncprograms",
               Ncid: Id,
               Qty,
-            }
+            },
           );
           return res
             .status(500)
@@ -40,7 +40,7 @@ ncprogramsRouter.post("/updateQtyAllotedncprograms", async (req, res, next) => {
         });
 
         res.send(data);
-      }
+      },
     );
   } catch (error) {
     errorLogger.error("Unexpected error updating quantity allotted", error, {
@@ -99,11 +99,11 @@ ncprogramsRouter.post(
         {
           endpoint: "/updateQtyAllotedncprograms1",
           payload: { Id, Qty },
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Update quantity allotted and set PStatus to 'Cutting' in ncprograms
@@ -119,7 +119,7 @@ ncprogramsRouter.post(
         method: req.method,
         Ncid: Id,
         Qty,
-      }
+      },
     );
 
     try {
@@ -135,7 +135,7 @@ ncprogramsRouter.post(
                 endpoint: "/updateQtyAllotedncprograms2",
                 Ncid: Id,
                 Qty,
-              }
+              },
             );
             return res
               .status(500)
@@ -148,11 +148,11 @@ ncprogramsRouter.post(
               endpoint: "/updateQtyAllotedncprograms2",
               Ncid: Id,
               Qty,
-            }
+            },
           );
 
           res.send(data);
-        }
+        },
       );
     } catch (error) {
       errorLogger.error(
@@ -162,11 +162,11 @@ ncprogramsRouter.post(
           endpoint: "/updateQtyAllotedncprograms2",
           Ncid: Id,
           Qty,
-        }
+        },
       );
       next(error);
     }
-  }
+  },
 );
 
 // Fetch NC program row by Ncid
